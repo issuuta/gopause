@@ -1,0 +1,9 @@
+{
+  "name": "gopause",
+  "productName": "GoPause",
+  "version": "0.0.0",
+  "description": "GoPause for macOS",
+  "author": "issuuta",
+  "license": "MIT",
+  "main": "main.js"
+}

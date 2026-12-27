@@ -4,13 +4,17 @@
 
 # GoPause 고퍼즈
 
-**공연할 때 GO 버튼 하나로 음악을 순서대로 트는 무료 윈도우 프로그램**
+**공연할 때 GO 버튼 하나로 음악을 순서대로 트는 무료 프로그램 (윈도우 · 맥 베타)**
 
 <a href="https://github.com/issuuta/gopause/releases/latest/download/GoPause-WIN-v1.23.0.zip"><img src="docs/images/download-button.png" width="480" alt="윈도우용 받기 v1.23.0"></a>
 
-### [그림 설명서 PDF 보기](docs/GoPause-MANUAL-v1.23.0.pdf)
+<a href="https://github.com/issuuta/gopause/releases/latest/download/GoPause-MAC-v1.23.0.dmg"><img src="docs/mac-images/download-button.png" width="480" alt="맥용 베타 받기 v1.23.0"></a>
 
-**PC에서 쓰는 프로그램이에요.** 휴대폰으로 보고 계시면 이 주소를 PC로 보내서 열어 주세요.
+맥용은 **베타**예요. 실제 맥과 스피커로는 아직 시험하지 못했어요.
+
+### 그림 설명서 PDF: [윈도우용](docs/GoPause-MANUAL-v1.23.0.pdf) · [맥용 베타](docs/GoPause-MANUAL-MAC-v1.23.0.pdf)
+
+**컴퓨터에서 쓰는 프로그램이에요.** 휴대폰으로 보고 계시면 이 주소를 컴퓨터로 보내서 열어 주세요.
 
 <img src="docs/images/main.png" width="900" alt="공연 모드 화면. 왼쪽은 순서대로 놓인 곡, 오른쪽은 메모, 아래는 GO, PAUSE, STOP 버튼">
 
@@ -27,12 +31,14 @@
 
 ## 준비물
 
-1. **윈도우 10·11 (64비트)** 노트북이나 PC
+1. **윈도우 10·11 (64비트)** 또는 **macOS 12 이상** (맥용 베타, 애플 실리콘과 인텔 모두) 컴퓨터
 2. **공연에 쓸 음악 파일**: MP3, WAV, M4A, AAC, OGG, FLAC, OPUS. WMA는 넣으면 WAV로 바꿔 줘요.
 
 처음 열면 예시 소리가 들어 있어서, 음악 파일이 없어도 바로 눌러 볼 수 있어요.
 
 ## 따라 하기
+
+**맥은** 1~3번 대신 [맥에서 처음 열기](#맥에서-처음-열기)를 보고, 4번부터 똑같이 하세요.
 
 ### 1. 내려받기
 
@@ -53,6 +59,20 @@
 <img src="docs/images/step3-warning.png" width="820" alt="1. 추가 정보 누르기, 2. 실행 누르기">
 
 > **왜 경고가 뜨나요?** 개인이 만든 무료 앱이라 유료 개발자 인증서로 서명하지 않았어요. 그래서 윈도우가 누가 만들었는지 확인할 수 없다고 알려 주는 거예요. 소스 코드는 이 페이지에 모두 공개돼 있어요. 꼭 이 페이지에서 받은 파일만 여시고, 걱정되면 열지 않으셔도 돼요.
+
+### 맥에서 처음 열기
+
+1. **맥용 베타 받기**로 받은 `GoPause-MAC-v1.23.0.dmg`를 더블클릭하고, **GoPause**를 옆의 **Applications** 폴더로 끌어다 놓으세요.
+
+<img src="docs/mac-images/step2-install.png" width="820" alt="1. GoPause를 Applications로 끌어다 놓기, 2. 응용 프로그램에서 열기">
+
+2. 응용 프로그램 폴더에서 GoPause를 한 번 열고, 안내 창에서 **완료**를 누르세요. **휴지통으로 이동**이 파란색으로 먼저 보여도 누르지 마세요.
+3. **시스템 설정 > 개인정보 보호 및 보안**을 열고, 아래로 내려 **그래도 열기**를 누르세요. 이 버튼은 앱을 열어 본 뒤 약 1시간 동안만 보여요.
+4. 다시 묻는 창에서 **그래도 열기**(또는 **열기**)를 누르고 맥 로그인 암호를 입력하세요.
+
+<img src="docs/mac-images/step3-first.png" width="820" alt="1. 완료 누르기, 2. 설정에서 그래도 열기">
+
+다음부터는 더블클릭으로 바로 열려요. 이 순서는 [애플 공식 안내](https://support.apple.com/ko-kr/guide/mac-help/mh40616/mac)와 같아요. 맥의 보안 기능을 끌 필요는 없어요.
 
 ### 4. 곡 넣기
 
@@ -123,14 +143,14 @@
 
 ## 알아 두세요
 
-- **곡이 저장되는 곳:** 넣은 곡은 내 PC의 `음악\GoPause\라이브러리` 폴더에 복사돼요. 원래 파일은 그대로 있고, 곡이나 목록을 인터넷으로 보내지 않아요.
-- **마이크 권한:** 윈도우가 스피커 이름을 알려 줄 때 마이크 권한을 요구해서, 켤 때 아주 잠깐 마이크를 열었다가 바로 닫아요. 녹음하지 않아요.
+- **곡이 저장되는 곳:** 넣은 곡은 내 컴퓨터의 `음악\GoPause\라이브러리`(맥은 `음악/GoPause/라이브러리`) 폴더에 복사돼요. 원래 파일은 그대로 있고, 곡이나 목록을 인터넷으로 보내지 않아요.
+- **마이크 권한:** 윈도우가 스피커 이름을 알려 줄 때 마이크 권한을 요구해서, 켤 때 아주 잠깐 마이크를 열었다가 바로 닫아요. 녹음하지 않아요. 맥용은 마이크를 열지 않아요.
 - **새 버전 알림:** 켤 때 한 번 이 페이지에서 최신 버전 번호만 확인하고, 새 버전이 있으면 편집 모드 맨 아래에 알려 줘요. 스스로 바뀌지 않아요. 인터넷이 없어도 평소처럼 켜져요.
 - **언어:** 한국어와 영어가 있어요. 오른쪽 아래 **설정**에서 바꿔요.
 - **시험한 것:** 이번 파일은 GitHub의 윈도우 컴퓨터에서 열기, 곡 넣기, 재생과 정지, 저장, WMA 변환을 시험했어요. 그 컴퓨터에는 스피커가 없어서 실제 소리까지 들어 보지는 못했어요.
-- 맥용은 없어요.
+- **맥용 베타에서 시험한 것:** GitHub의 가상 맥(애플 실리콘과 인텔, macOS 15)에서 같은 것을 시험했어요. 실제 맥, 실제 스피커, 다른 macOS 버전에서는 아직 시험하지 못했어요. 공연에 쓰기 전에 꼭 쓰실 맥으로 먼저 들어 보세요.
 
-[XR18 무선 믹서 컨트롤러 앱](https://github.com/issuuta/smc-x18-bridge)을 쓰시면 컨트롤러의 재생 버튼으로 고퍼즈를 조작할 수 있어요.
+[XR18 무선 믹서 컨트롤러 앱](https://github.com/issuuta/smc-x18-bridge)을 쓰시면 컨트롤러의 재생 버튼으로 윈도우용 고퍼즈를 조작할 수 있어요.
 
 ---
 
@@ -138,14 +158,15 @@
 
 - **구조:** 화면은 `web-source.html` 한 파일이고, Go로 만든 exe가 이 화면을 WebView2 창에 띄워요. 곡 폴더를 다루는 작은 서버는 `127.0.0.1:47831`에서만 열려서 다른 기기에서는 접속할 수 없어요.
 - **직접 만들기:** 리눅스(또는 WSL)에 Go 1.24 이상, Python 3, LLVM(`llvm-rc`, `llvm-cvtres`), git을 깔고 `./get-deps.sh`와 `./build.sh`를 차례로 실행하세요.
+- **맥용:** 같은 `web-source.html`과 Go 서버를 Electron 창에 담았어요. 리눅스에서 `mac/package.sh`로 묶고, 맥에서 `mac/finish.sh`로 서명(임시)과 dmg를 만들어요. WMA 변환기는 `mac/build-wma2wav.sh`로 만든 ffmpeg 최소판이에요.
 - **영어 문구:** `i18n_en.py`에 넣고 `python3 i18n_apply.py`를 실행하면 화면 파일에 들어가요.
-- **쓰는 라이브러리:** go-webview2, go-winloader, golang.org/x/sys. 자세한 고지는 [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)에 있어요.
+- **쓰는 라이브러리:** go-webview2, go-winloader, golang.org/x/sys. 자세한 고지는 [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)에, 맥용은 [`mac/THIRD-PARTY-NOTICES-MAC.txt`](mac/THIRD-PARTY-NOTICES-MAC.txt)에 있어요.
 
 Claude와 함께 만들었어요.
 
 ## English
 
-GoPause is a free cue-based music player for live shows on Windows. Put your tracks in order, then press one GO button (or the space bar) during the show.
+GoPause is a free cue-based music player for live shows on Windows, with a macOS beta. Put your tracks in order, then press one GO button (or the space bar) during the show.
 
 - Audio, fade, stop, wait, memo and section cues, with loops, fade-ins, trims, speed and per-track volume curves
 - A dark show mode with large notes for the current and next cue, and an edit mode for setup
@@ -153,7 +174,7 @@ GoPause is a free cue-based music player for live shows on Windows. Put your tra
 - Korean and English interface. Switch it in Settings.
 - Checks this repository once at launch and shows a small notice when a newer release exists. It never updates itself.
 
-Windows 10/11, 64-bit. Your songs stay on your PC. The app briefly opens the microphone at launch because Windows only reveals speaker names that way, and it records nothing. The build is not code-signed, so Windows shows a warning the first time you open it.
+Windows 10/11 (64-bit) or macOS 12 or later (Apple silicon and Intel). Your songs stay on your computer. On Windows, the app briefly opens the microphone at launch because Windows only reveals speaker names that way, and it records nothing. The build is not code-signed, so Windows shows a warning the first time you open it. On a Mac, drag GoPause into Applications, open it once and click Done, then go to System Settings > Privacy & Security and click Open Anyway. The macOS version is a beta: it has been tested only on virtual Macs running macOS 15, not on a physical Mac or with real speakers, so please rehearse on your own setup first.
 
 ## 라이선스 · License
 
