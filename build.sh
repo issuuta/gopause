@@ -54,6 +54,11 @@ W=dep/go-webview2/webview.go
 grep -q 'PermissionKindMicrophone, edge.CoreWebView2PermissionStateAllow' "$W" || \
   sed -i 's/\(\tchromium.SetPermission(edge.CoreWebView2PermissionKindClipboardRead, edge.CoreWebView2PermissionStateAllow)\)/\1\n\tchromium.SetPermission(edge.CoreWebView2PermissionKindMicrophone, edge.CoreWebView2PermissionStateAllow)/' "$W"
 grep -q 'PermissionKindMicrophone, edge.CoreWebView2PermissionStateAllow' "$W"
+mkdir -p app/loud; cp loud/*.js app/loud/   # 음량 맞춤
+cp sheet/*.js app/sheet/   # 큐시트: 직접 쓴 코드. 글꼴(.ttf.gz)은 get-sheet-fonts.sh 가 받아 둔다
+[ -f app/sheet/Pretendard-Regular.ttf.gz ] || ./get-sheet-fonts.sh
+cp trigger/*.js app/trigger/   # 트리거: 직접 쓴 코드 + get-trigger.sh 가 받아 둔 모델과 실행기(.gz)
+[ -f app/trigger/encoder.int8.onnx.gz ] || ./get-trigger.sh
 llvm-rc /FO gopause.res gopause.rc
 llvm-cvtres /machine:x64 /out:rsrc_windows_amd64.syso gopause.res
 GOPROXY=off GONOSUMDB='*' GOFLAGS=-mod=mod GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \

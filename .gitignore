@@ -6,5 +6,8 @@ dep/
 *.zip
 gopause.rc
 app/index.html
+app/trigger/*.js
 out/
 __pycache__/
+app/sheet/*.js
+app/loud/

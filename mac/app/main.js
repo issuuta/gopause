@@ -112,10 +112,10 @@ app.whenReady().then(async () => {
   nativeTheme.themeSource = 'dark';
   app.setAboutPanelOptions({ applicationName: 'GoPause', applicationVersion: app.getVersion(), version: '', copyright: '© 2026 issuuta · MIT License', credits: 'github.com/issuuta/gopause' });
   buildMenu();
-  // 출력 장치 이름은 보여 주되 마이크는 열지 않는다. 화면 꺼짐 방지만 허용한다.
+  // 출력 장치 이름은 보여 준다. 마이크(소리만)는 화면이 트리거를 들으려고 요청할 때만 허용하고, 그때 맥이 한 번 더 묻는다.
   const own = (u) => typeof u === 'string' && u.startsWith(`http://${HOST}:${PORT}`);
   session.defaultSession.setPermissionCheckHandler((_wc, perm, origin) => own(origin) && ['media', 'speaker-selection', 'screen-wake-lock'].includes(perm));
-  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(['speaker-selection', 'screen-wake-lock'].includes(perm)));
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb, d) => cb(['speaker-selection', 'screen-wake-lock'].includes(perm) || (perm === 'media' && own(d.requestingUrl) && (d.mediaTypes || []).every((t) => t === 'audio') && (d.mediaTypes || []).length > 0)));
   if (!(await waitServer())) {
     dialog.showErrorBox('GoPause', L('곡 폴더를 다루는 기능을 켜지 못했습니다. 다른 프로그램이 같은 자리(47831)를 쓰고 있을 수 있습니다. 맥을 다시 시작한 뒤 열어 주세요.', 'GoPause could not start its library service. Another program may be using port 47831. Restart your Mac and try again.'));
     quitting = true; app.quit(); return;

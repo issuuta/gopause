@@ -18,7 +18,7 @@ for d in list(OUT.rglob('*.lproj')):
     if d.name not in keep and d.is_dir() and not d.is_symlink(): shutil.rmtree(d)
 info = OUT / 'Contents/Info.plist'; p = plistlib.load(open(info, 'rb'))
 for k in ('NSCameraUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSAudioCaptureUsageDescription', 'ElectronTeamID'): p.pop(k, None)
-p['NSMicrophoneUsageDescription'] = 'GoPause does not record. 고퍼즈는 녹음하지 않습니다.'
+assert p.get('NSMicrophoneUsageDescription')  # 오토큐와 트리거가 마이크를 쓰는 까닭(package.sh)
 p['CFBundleLocalizations'] = ['ko', 'en']; p['CFBundleDevelopmentRegion'] = 'en'
 p['NSHumanReadableCopyright'] = '© 2026 issuuta · MIT License'
 p['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}

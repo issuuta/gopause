@@ -13,7 +13,7 @@
      색은 뜻이 있을 때만 쓴다(초록=재생, 빨강=정지, 유형별 색띠). 낮 리허설은 밝게, 본공연은 어둡게. */
   --bg:#e9ebec; --panel:#f6f7f7; --rule:#c6cace; --ink:#15181a; --dim:#5b6267;
   --go:#14874a; --stop:#c8362c;
-  --t-audio:#14874a; --t-fade:#6d52c7; --t-stop:#c8362c; --t-wait:#7b848a; --t-memo:#b07d00;
+  --t-audio:#14874a; --t-fade:#6d52c7; --t-stop:#c8362c; --t-wait:#7b848a; --t-memo:#b07d00; --t-trigger:#1769c9;
   --ui:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --fig:"Barlow Semi Condensed","Gothic A1",system-ui,sans-serif;
   --rowh:26px;
@@ -21,11 +21,11 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
   --bg:#222426; --panel:#2a2d30; --rule:#40454a; --ink:#eceeef; --dim:#9aa2a8;
   --go:#2bb167; --stop:#f0594c;
-  --t-audio:#2bb167; --t-fade:#a08af0; --t-stop:#f0594c; --t-wait:#8b949a; --t-memo:#e0ac2b}}
+  --t-audio:#2bb167; --t-fade:#a08af0; --t-stop:#f0594c; --t-wait:#8b949a; --t-memo:#e0ac2b; --t-trigger:#5aa9ff}}
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#222426; --panel:#2a2d30; --rule:#40454a; --ink:#eceeef; --dim:#9aa2a8;
   --go:#2bb167; --stop:#f0594c;
-  --t-audio:#2bb167; --t-fade:#a08af0; --t-stop:#f0594c; --t-wait:#8b949a; --t-memo:#e0ac2b}
+  --t-audio:#2bb167; --t-fade:#a08af0; --t-stop:#f0594c; --t-wait:#8b949a; --t-memo:#e0ac2b; --t-trigger:#5aa9ff}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:13px;line-height:1.3;
@@ -88,6 +88,7 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .c-type[data-type="stop"] i{background:var(--t-stop)}
 .c-type[data-type="wait"] i{background:var(--t-wait)}
 .c-type[data-type="memo"] i{background:var(--t-memo)}
+.c-type[data-type="trigger"] i{background:var(--t-trigger)}
 .c-name{font-weight:500}
 .c-info,.c-pre,.c-link{color:var(--dim)}
 .c-link{font-size:12px}
@@ -217,6 +218,33 @@ body.drag::after{content:"오디오 파일을 놓으면 큐로 추가됩니다";
 .drow .dn small{display:block;color:var(--dim);font-size:11px;font-weight:400}
 .drow.cur .dn{font-weight:700}
 @media (pointer:coarse){.dform input{height:32px;font-size:16px}}
+/* 트리거: 스탠바이가 트리거일 때만 조작부 아래에 나오는 듣기 줄 */
+.trig{order:4;display:flex;align-items:center;gap:12px;padding:7px 12px;background:color-mix(in srgb,var(--t-trigger) 10%,var(--panel));border-top:1px solid var(--rule);border-left:5px solid var(--dim);min-height:46px}
+.trig[hidden],.trig .btn[hidden]{display:none}
+.trig .tm{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trig .tt{flex:1 1 auto;min-width:0}
+#trigState{display:block;font-size:15px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+#trigHeard{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+.tlv{flex:0 0 90px;height:8px;background:color-mix(in srgb,var(--dim) 30%,transparent);overflow:hidden}
+.tlv i{display:block;height:100%;width:0;background:var(--t-trigger)}
+.trig .btn{flex:0 0 auto;height:34px;padding:0 14px;font-weight:700}
+.trig[data-k="listen"]{border-left-color:var(--t-trigger);background:color-mix(in srgb,var(--t-trigger) 22%,var(--panel))}
+.trig[data-k="listen"] .tm{stroke:var(--t-trigger);animation:trigp 1.4s ease-in-out infinite}
+.trig[data-k="off"] #trigState,.trig[data-bad="1"] #trigState{color:var(--stop)}
+.trig[data-bad="1"]{border-left-color:var(--stop)}
+@keyframes trigp{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.trig .tm{animation:none!important}}
+body[data-mode="perf"] #trigState{font-size:calc(17px*min(var(--ps),1.6))}
+body[data-mode="perf"] #trigHeard{font-size:14px}
+#setMic,#setSens{height:var(--bh);max-width:260px;background:var(--bg);border:1px solid var(--rule);border-radius:var(--rs);padding:0 8px;color:var(--ink);font:inherit;font-size:13px}
+.ttest{grid-column:1/-1;border:1px solid var(--rule);border-radius:3px;padding:7px 8px;font-size:12px;color:var(--dim)}
+.ttest .thead{display:flex;align-items:center;gap:8px}.ttest .thead .tlv{flex:1 1 60px}
+.ttest p{margin:6px 0 0;line-height:1.45}.ttest b{color:var(--ink)}
+.ttest.hit{border-color:var(--go);background:color-mix(in srgb,var(--go) 14%,transparent)}
+.thint{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:var(--dim)}
+.thint.warn{color:var(--stop)}
+.trig[data-hot="1"]{border-left-color:var(--go);background:color-mix(in srgb,var(--go) 24%,var(--panel))}
+.trig[data-hot="2"]{border-left-color:var(--stby)}
 /* 드래그 순서 변경: 켜진 동안만 줄을 끌 수 있다 */
 #list>li{position:relative}
 body.reorder #list .row{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -257,7 +285,7 @@ body[data-mode="perf"] .nxt{white-space:normal;overflow:visible}
 /* ===== 공연 모드: 방송 송출기·음향 콘솔식 블랙 화면 =====
    검정 바탕, 초록=재생, 호박색=스탠바이(다음 큐), 빨강=정지·클립. 숫자는 좁은 고정폭 숫자로 계기판처럼. */
 body[data-mode="perf"]{color-scheme:dark;--bg:#000;--panel:#0a0c0e;--rule:#22282d;--ink:#eef1f3;--dim:#7c868e;
-  --go:#22c55e;--stop:#ff4d40;--stby:#ffb31a;--t-audio:#22c55e;--t-fade:#a78bfa;--t-stop:#ff4d40;--t-wait:#7c868e;--t-memo:#ffb31a}
+  --go:#22c55e;--stop:#ff4d40;--stby:#ffb31a;--t-audio:#22c55e;--t-fade:#a78bfa;--t-stop:#ff4d40;--t-wait:#7c868e;--t-memo:#ffb31a;--t-trigger:#4da3ff}
 body[data-mode="perf"] .deck{background:#0a0c0e;border-bottom-color:#1b2025}
 body[data-mode="perf"] #go{background:var(--go);color:#03160b;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
 body[data-mode="perf"] #go:disabled{background:#15191d;color:#4b545b;box-shadow:none}
@@ -1038,6 +1066,76 @@ body[data-mode="edit"] .status .vtag .vmark rect{fill:#0E223D}
 .sabout .slogo{display:block;height:44px;width:auto;margin:2px 0 10px}
 .sabout .sver{display:inline-block;margin-bottom:6px;font-family:var(--fig);font-weight:700;color:#eef2f5}
 
+/* 음량 맞춤 창 */
+#lvModal{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+#lvModal[hidden],.lvpanel [hidden]{display:none!important}
+#lvModal>.dbg{background:rgba(0,0,0,.6)}
+.lvpanel{width:min(980px,100%);height:min(760px,100%)}
+.lvpanel .dhead{gap:12px}
+.lvtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 16px;border-bottom:1px solid #0c0f12}
+.lvtop .big{font-size:15px;font-weight:700;color:#eef2f5;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.lvtop input[type=checkbox],.lvt input[type=checkbox]{width:20px;height:20px;accent-color:#22c55e}
+.lvtop .sseg .btn{min-width:64px;font-size:13px}
+.lvtop .lb{font-size:13px;color:#a9b3bb;margin-right:8px}
+.lvnote{flex:1 1 100%;font-size:13px;line-height:1.5;color:#a9b3bb}
+.lvnote.warn{color:#ffcf70;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lvbody{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px}
+.lvt{width:100%;border-collapse:collapse;font-size:13px}
+.lvt th{position:sticky;top:0;z-index:1;background:#1b2025;text-align:left;font-size:12px;font-weight:700;color:#8f99a1;padding:10px 8px 8px;white-space:nowrap}
+.lvt td{padding:7px 8px;border-top:1px solid #0c0f12;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);vertical-align:middle}
+.lvt .nm{max-width:0;width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eef2f5}
+.lvt .nm small{display:block;color:#ffcf70;font-size:12px;white-space:normal}
+.lvt .r{text-align:right;font-family:var(--fig);font-size:15px;font-weight:600;white-space:nowrap}
+.lvt th.r{font:700 12px var(--ui)}
+.lvt .auto{color:#7dffaa}
+.lvt .bars{width:26%}
+.lvt .bars i{display:block;height:7px;border-radius:3px;margin:3px 0;background:#59636c;min-width:2px}
+.lvt .bars i+i{background:#22c55e}
+.lvt input[type=number]{width:66px;height:28px;border:0;border-radius:5px;padding:0 6px;text-align:right;background:#0a0d10;color:#eef2f5;font-family:var(--fig);font-size:15px;font-weight:600;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+.lvt .btn[aria-pressed="true"]{background:linear-gradient(180deg,#22a861,#12703c)}
+.lvt tr.off td{color:#6b7680}
+@media (max-width:859px){.lvt .bars,.lvt .hb{display:none}}
+/* 큐시트 창 */
+.tools #stopFade{width:58px}
+/* 좁은 화면에서는 설정에도 있는 「모두 정지 페이드」를 도구줄에서 숨긴다 */
+@media (max-width:1420px){.tools .sf,.tools .sep:has(+ .sf){display:none}}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim)}
+#lvBtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#sheetModal{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+#sheetModal[hidden]{display:none}
+#sheetModal>.dbg{background:rgba(0,0,0,.6)}
+.shpanel{width:min(1360px,100%);height:100%;max-height:100%}
+.shpanel .dhead{gap:8px;flex-wrap:wrap}
+.shpanel .btn.lead{background:linear-gradient(180deg,#22a861,#12703c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #0b4d29,0 4px 6px rgba(0,0,0,.35)}
+.shpanel .btn:disabled{opacity:.5}
+.shmsg{flex:1 1 200px;min-width:0;font-size:13px;color:#a9b3bb;overflow-wrap:anywhere}
+.shmsg.ok{color:#7dffaa}.shmsg.bad{color:#ff9a90}
+.shmain{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+.shform{overflow-y:auto;padding:2px 16px 16px;border-right:1px solid #0c0f12}
+.shform .srow{min-height:36px}
+.shform .srow>span:first-child{flex:0 0 auto}
+.shform input[type=text],.shform input[type=date],.shform input[type=time],.shform textarea,.shplan input{min-width:0;height:28px;border:0;border-radius:5px;padding:0 8px;background:#0a0d10;color:#eef2f5;font:inherit;font-size:13px;color-scheme:dark;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+.shform .srow input[type=text],.shform .srow input[type=date],.shform .srow input[type=time]{flex:1 1 0;max-width:206px}
+.shform select{flex:1 1 0;min-width:0;max-width:206px;height:28px;border:0;border-radius:5px;padding:0 6px;background:#0a0d10;color:#eef2f5;font:inherit;font-size:13px}
+.shform textarea{width:100%;height:auto;padding:6px 8px;resize:vertical;line-height:1.4}
+.shform .sseg .btn{min-width:0;flex:1;padding:0 10px;font-size:12px}
+.shform .sseg{flex:0 1 206px}
+.shcols{display:flex;gap:12px;flex-wrap:wrap}
+.shcols label{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.shcols input{width:16px;height:16px;accent-color:#22c55e}
+.shplan{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px 8px;align-items:center;font-size:13px}
+.shplan label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shplan input{text-align:right;font-family:var(--fig);font-size:15px;font-weight:600;color:#7dffaa}
+.shview{overflow:auto;padding:18px;background:#0d1013}
+.shview svg{display:block;width:100%;height:auto;max-width:1123px;margin:0 auto 18px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.shview.port svg{max-width:794px}
+.shpanel [hidden]{display:none}
+.shview text{letter-spacing:0;text-rendering:geometricPrecision;font-kerning:none;font-variant-ligatures:none;white-space:pre}
+@font-face{font-family:gpSheet;src:url(/sheet/Pretendard-Regular.ttf)}
+@font-face{font-family:gpSheetB;src:url(/sheet/Pretendard-Bold.ttf)}
+@font-face{font-family:gpSheetH;src:url(/sheet/NotoSansCJK-Hanja.ttf)}
+.sf-r{font-family:gpSheet}.sf-b{font-family:gpSheetB}.sf-h{font-family:gpSheetH}
+@media (max-width:859px){.shmain{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.shform{border-right:0;border-bottom:1px solid #0c0f12}}
 /* 새 버전 안내: 편집 모드 상태줄에만 보인다 */
 .status #updBtn{flex:0 0 auto}
 .status #updBtn[hidden],body[data-mode="perf"] #updBtn{display:none}
@@ -1088,10 +1186,14 @@ body[data-mode="perf"] #list li.addli{display:none}
   <button class="btn" data-add="fade" type="button">페이드</button>
   <button class="btn" data-add="stop" type="button">정지</button>
   <button class="btn" data-add="wait" type="button">대기</button>
+  <button class="btn" data-add="trigger" type="button">트리거</button>
   <button class="btn" data-add="memo" type="button">메모</button>
   <button class="btn" data-add="section" type="button">섹션</button>
   <span class="sep"></span>
+  <button id="autoBtn" class="btn" type="button" aria-pressed="false" title="진행자가 다음 곡을 소개하고 말을 멈추면 다음 큐를 시작합니다">오토큐</button>
   <button id="reorderBtn" class="btn" type="button" aria-pressed="false">드래그로 순서 변경</button>
+  <button id="lvBtn" class="btn" type="button" aria-pressed="false" title="곡마다 다른 소리 크기를 재어 비슷하게 맞춥니다">음량 맞춤</button>
+  <button id="shBtn" class="btn" type="button" title="지금 큐 목록으로 큐시트를 만들어 A4 PDF로 저장합니다">큐시트</button>
   <span class="sep"></span>
   <button id="resetBtn" class="btn" type="button">예시로 되돌리기</button>
   <button id="clearBtn" class="btn danger" type="button">전체 비우기</button>
@@ -1100,7 +1202,7 @@ body[data-mode="perf"] #list li.addli{display:none}
 </div>
 <main>
   <div class="sheet">
-    <div class="cols" aria-hidden="true"><span>번호</span><span>유형</span><span>이름</span><span>내용</span><span class="r">대기</span><span class="r">길이</span><span>다음 큐</span><span class="vtag vhead">GoPause 1.23.0 웹</span></div>
+    <div class="cols" aria-hidden="true"><span>번호</span><span>유형</span><span>이름</span><span>내용</span><span class="r">대기</span><span class="r">길이</span><span>다음 큐</span><span class="vtag vhead">GoPause 1.27.0 웹</span></div>
     <div class="dragtip">순서 변경 중입니다. 줄을 끌어 원하는 위치에 놓으세요. 끝나면 「드래그로 순서 변경」을 다시 누르세요.</div>
     <ol id="list" aria-label="큐 목록"></ol>
   </div>
@@ -1141,14 +1243,20 @@ body[data-mode="perf"] #list li.addli{display:none}
     <button id="panic" class="btn" type="button" title="Stop all: press once to fade out, twice to stop at once"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg><span class="bl">STOP</span></button>
   </div>
 </section>
+<section id="trig" class="trig" aria-label="트리거 듣기" hidden>
+  <svg class="tm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+  <div class="tt"><b id="trigState" role="status"></b><span id="trigHeard"></span></div>
+  <span class="tlv" title="마이크 크기"><i id="trigLv"></i></span>
+  <button id="trigBtn" class="btn" type="button"></button>
+</section>
 <div class="status">
-  <span class="keys"><b>Space</b> GO &nbsp; <b>Esc</b> 모두 정지(두 번 누르면 즉시) &nbsp; <b>P</b> 일시정지 &nbsp; <b>↑↓</b> 큐 이동</span>
+  <span class="keys"><b>Space</b> GO &nbsp; <b>Esc</b> 모두 정지(두 번 누르면 즉시) &nbsp; <b>P</b> 일시정지 &nbsp; <b>↑↓</b> 큐 이동 &nbsp; <b>T</b> 멘트 듣기 켜고 끄기</span>
   <button id="updBtn" class="sbtn" type="button" title="새 버전을 받는 페이지를 엽니다" hidden></button>
   <span id="storeMsg"></span>
   <button id="setBtn" class="sbtn" type="button" title="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>설정</span></button>
   <span class="vtag"><svg class="vmark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="525 117 412 307"><path d="M560 418V245A93 93 0 0 1 653 152H800A102 102 0 0 1 800 356H702A41 41 0 0 0 661 397V418" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linejoin="round"/>
 <path d="M655 213L727 256L655 299Z" fill="#1DC44A" stroke="#1DC44A" stroke-width="14" stroke-linejoin="round"/>
-<rect x="753" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/><rect x="793" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/></svg>GoPause 1.23.0 웹</span>
+<rect x="753" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/><rect x="793" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/></svg>GoPause 1.27.0 웹</span>
   <span id="clock">--:--:--</span>
 </div>
 <div id="setModal" hidden>
@@ -1167,12 +1275,62 @@ body[data-mode="perf"] #list li.addli{display:none}
         <label class="srow chk" for="setFit"><input id="setFit" type="checkbox"><span>공연 모드 글자 맞춤</span></label>
         <div class="srow"><span>화면 설정 초기화</span><button id="setReset" class="btn" type="button">초기화</button></div>
         <p class="shint">글자·메모 크기, 오른쪽 창 폭, 지난 큐 흐리게, 글자 맞춤을 처음 상태로 되돌립니다.</p></div>
+      <div class="sgrp"><h3>오토큐와 트리거</h3>
+        <label class="srow chk" for="setAuto"><input id="setAuto" type="checkbox"><span>오토큐: 다음 곡 소개를 듣고 시작</span></label>
+        <label class="srow" for="setSens"><span>오토큐 정도</span><select id="setSens"><option value="strict">신중하게 (확실할 때만 시작)</option><option value="normal">보통 (권장)</option><option value="loose">빠르게 (잘못 시작할 수 있음)</option></select></label>
+        <label class="srow" for="setMic"><span>멘트를 들을 마이크</span><select id="setMic"></select></label>
+        <p class="shint">오토큐는 진행자가 다음 곡을 소개하고 말을 멈추면 다음 큐를 시작합니다. 확실하지 않으면 시작하지 않고 GO를 기다립니다.</p>
+        <p class="shint">마이크는 공연 모드에서 오토큐나 트리거가 들을 차례일 때와 시험 단추를 누른 동안만 엽니다. 소리는 이 컴퓨터 안에서만 알아듣고, 저장하거나 인터넷으로 보내지 않습니다.</p></div>
       <div class="sgrp"><h3>단축키</h3>
-        <dl class="skeys"><dt>Space</dt><dd>GO</dd><dt>Esc</dt><dd>모두 정지 (두 번 누르면 즉시)</dd><dt>P</dt><dd>일시정지 / 이어서 재생</dd><dt>↑ ↓</dt><dd>스탠바이 큐 이동</dd><dt>Delete</dt><dd>볼륨 곡선에서 고른 점 삭제</dd></dl></div>
+        <dl class="skeys"><dt>Space</dt><dd>GO</dd><dt>Esc</dt><dd>모두 정지 (두 번 누르면 즉시)</dd><dt>P</dt><dd>일시정지 / 이어서 재생</dd><dt>↑ ↓</dt><dd>스탠바이 큐 이동</dd><dt>T</dt><dd>멘트 듣기 켜고 끄기</dd><dt>Delete</dt><dd>볼륨 곡선에서 고른 점 삭제</dd></dl></div>
       <div class="sgrp"><h3>정보</h3>
         <p class="sabout"><svg class="slogo" role="img" aria-label="GoPause" xmlns="http://www.w3.org/2000/svg" viewBox="521 113 1552.56 315"><path d="M560 418V245A93 93 0 0 1 653 152H800A102 102 0 0 1 800 356H702A41 41 0 0 0 661 397V418" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linejoin="round"/>
 <path d="M655 213L727 256L655 299Z" fill="#1DC44A" stroke="#1DC44A" stroke-width="14" stroke-linejoin="round"/>
 <rect x="753" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/><rect x="793" y="213" width="27" height="86" rx="13.5" fill="#FFFFFF"/><g transform="translate(991,353.1)"><path d="M124.60799999999999 -113.28Q120.124 -121.53999999999999 111.746 -125.90599999999999Q103.368 -130.272 92.03999999999999 -130.272Q72.452 -130.272 60.652 -117.41Q48.852 -104.54799999999999 48.852 -83.072Q48.852 -60.18 61.24199999999999 -47.318Q73.63199999999999 -34.455999999999996 95.344 -34.455999999999996Q110.21199999999999 -34.455999999999996 120.478 -42.007999999999996Q130.744 -49.559999999999995 135.464 -63.72H84.252V-93.45599999999999H172.04399999999998V-55.931999999999995Q167.56 -40.827999999999996 156.822 -27.848Q146.084 -14.867999999999999 129.564 -6.843999999999999Q113.044 1.18 92.276 1.18Q67.732 1.18 48.498 -9.558Q29.264 -20.296 18.526 -39.412Q7.787999999999999 -58.528 7.787999999999999 -83.072Q7.787999999999999 -107.616 18.526 -126.85Q29.264 -146.084 48.379999999999995 -156.822Q67.496 -167.56 92.03999999999999 -167.56Q121.776 -167.56 142.19 -153.164Q162.60399999999998 -138.768 169.212 -113.28ZM182.9 -65.844Q182.9 -86.14 191.868 -101.598Q200.836 -117.056 216.412 -125.316Q231.988 -133.576 251.34 -133.576Q270.692 -133.576 286.26800000000003 -125.316Q301.844 -117.056 310.812 -101.598Q319.78 -86.14 319.78 -65.844Q319.78 -45.547999999999995 310.69399999999996 -30.089999999999996Q301.608 -14.632 285.914 -6.372Q270.22 1.888 250.868 1.888Q231.516 1.888 216.058 -6.372Q200.6 -14.632 191.75 -29.971999999999998Q182.9 -45.312 182.9 -65.844ZM278.716 -65.844Q278.716 -81.65599999999999 270.81 -90.15199999999999Q262.904 -98.648 251.34 -98.648Q239.54 -98.648 231.752 -90.27Q223.964 -81.892 223.964 -65.844Q223.964 -50.032 231.63400000000001 -41.536Q239.304 -33.04 250.868 -33.04Q262.432 -33.04 270.574 -41.536Q278.716 -50.032 278.716 -65.844Z" fill="#1DC44A"/><path d="M403.08799999999997 -59.471999999999994H378.072V0.0H337.716V-165.672H403.08799999999997Q422.912 -165.672 436.6 -158.82799999999997Q450.288 -151.98399999999998 457.132 -139.94799999999998Q463.976 -127.91199999999999 463.976 -112.336Q463.976 -97.94 457.368 -86.02199999999999Q450.76 -74.104 437.072 -66.788Q423.384 -59.471999999999994 403.08799999999997 -59.471999999999994ZM422.912 -112.336Q422.912 -122.24799999999999 417.248 -127.67599999999999Q411.584 -133.10399999999998 400.02 -133.10399999999998H378.072V-91.568H400.02Q411.584 -91.568 417.248 -96.996Q422.912 -102.42399999999999 422.912 -112.336ZM531.472 -133.576Q545.396 -133.576 555.8979999999999 -127.91199999999999Q566.4 -122.24799999999999 572.064 -113.044V-131.688H612.42V0.0H572.064V-18.644Q566.164 -9.44 555.662 -3.776Q545.16 1.888 531.236 1.888Q515.188 1.888 501.972 -6.489999999999999Q488.756 -14.867999999999999 481.086 -30.326Q473.416 -45.784 473.416 -66.08Q473.416 -86.37599999999999 481.086 -101.716Q488.756 -117.056 501.972 -125.316Q515.188 -133.576 531.472 -133.576ZM543.2719999999999 -98.41199999999999Q531.236 -98.41199999999999 522.858 -89.798Q514.48 -81.184 514.48 -66.08Q514.48 -50.976 522.858 -42.126Q531.236 -33.275999999999996 543.2719999999999 -33.275999999999996Q555.308 -33.275999999999996 563.6859999999999 -42.007999999999996Q572.064 -50.739999999999995 572.064 -65.844Q572.064 -80.948 563.6859999999999 -89.67999999999999Q555.308 -98.41199999999999 543.2719999999999 -98.41199999999999ZM768.18 -131.688V0.0H727.824V-17.936Q721.6879999999999 -9.203999999999999 711.1859999999999 -3.8939999999999992Q700.684 1.416 687.9399999999999 1.416Q672.8359999999999 1.416 661.2719999999999 -5.31Q649.708 -12.036 643.336 -24.78Q636.9639999999999 -37.524 636.9639999999999 -54.751999999999995V-131.688H677.084V-60.18Q677.084 -46.964 683.9279999999999 -39.647999999999996Q690.7719999999999 -32.332 702.3359999999999 -32.332Q714.136 -32.332 720.98 -39.647999999999996Q727.824 -46.964 727.824 -60.18V-131.688ZM786.588 -43.187999999999995H826.472Q827.18 -36.344 832.8439999999999 -32.096000000000004Q838.5079999999999 -27.848 846.7679999999999 -27.848Q854.3199999999999 -27.848 858.4499999999999 -30.798Q862.5799999999999 -33.748 862.5799999999999 -38.467999999999996Q862.5799999999999 -44.132 856.68 -46.846Q850.78 -49.559999999999995 837.564 -52.864Q823.404 -56.168 813.9639999999999 -59.82599999999999Q804.5239999999999 -63.483999999999995 797.6799999999998 -71.38999999999999Q790.8359999999999 -79.29599999999999 790.8359999999999 -92.74799999999999Q790.8359999999999 -104.076 797.0899999999999 -113.398Q803.3439999999999 -122.72 815.4979999999999 -128.148Q827.6519999999999 -133.576 844.4079999999999 -133.576Q869.188 -133.576 883.4659999999999 -121.304Q897.7439999999999 -109.032 899.8679999999999 -88.73599999999999H862.5799999999999Q861.636 -95.58 856.5619999999999 -99.592Q851.4879999999999 -103.604 843.228 -103.604Q836.1479999999999 -103.604 832.3719999999998 -100.88999999999999Q828.5959999999999 -98.17599999999999 828.5959999999999 -93.45599999999999Q828.5959999999999 -87.792 834.6139999999999 -84.96000000000001Q840.632 -82.128 853.376 -79.29599999999999Q868.0079999999999 -75.52 877.212 -71.862Q886.4159999999999 -68.204 893.3779999999999 -60.062Q900.3399999999999 -51.919999999999995 900.5759999999999 -38.232Q900.5759999999999 -26.668 894.0859999999999 -17.582Q887.5959999999999 -8.495999999999999 875.4419999999999 -3.3039999999999994Q863.2879999999999 1.888 847.2399999999999 1.888Q830.012 1.888 816.56 -4.012Q803.108 -9.911999999999999 795.3199999999999 -20.177999999999997Q787.5319999999999 -30.444 786.588 -43.187999999999995ZM1045.244 -56.168H953.9119999999999Q954.856 -43.896 961.818 -37.406Q968.78 -30.915999999999997 978.928 -30.915999999999997Q994.0319999999999 -30.915999999999997 999.932 -43.66H1042.884Q1039.58 -30.68 1030.966 -20.296Q1022.352 -9.911999999999999 1009.372 -4.012Q996.3919999999999 1.888 980.3439999999999 1.888Q960.992 1.888 945.8879999999999 -6.372Q930.784 -14.632 922.288 -29.971999999999998Q913.7919999999999 -45.312 913.7919999999999 -65.844Q913.7919999999999 -86.37599999999999 922.17 -101.716Q930.548 -117.056 945.652 -125.316Q960.756 -133.576 980.3439999999999 -133.576Q999.4599999999999 -133.576 1014.328 -125.55199999999999Q1029.196 -117.52799999999999 1037.574 -102.66Q1045.952 -87.792 1045.952 -67.96799999999999Q1045.952 -62.303999999999995 1045.244 -56.168ZM1004.6519999999999 -78.588Q1004.6519999999999 -88.972 997.5719999999999 -95.108Q990.492 -101.244 979.872 -101.244Q969.7239999999999 -101.244 962.762 -95.344Q955.8 -89.44399999999999 954.1479999999999 -78.588Z" fill="#FFFFFF"/></g></svg><span class="sver">v<span id="setVer"></span></span><br><span>큐 기반 공연 음향 재생 프로그램</span><br><span id="setStore"></span><br><small>© 2026 issuuta · MIT License · github.com/issuuta/gopause</small></p></div>
+    </div>
+  </section>
+</div>
+<div id="lvModal" hidden>
+  <div class="dbg" id="lvBg"></div>
+  <section class="setpanel lvpanel" role="dialog" aria-label="음량 맞춤">
+    <div class="dhead"><h2>음량 맞춤</h2><span id="lvMsg" class="shmsg" role="status"></span><button id="lvClose" class="btn" type="button">닫기</button></div>
+    <div class="lvtop">
+      <label class="big" for="lvOn"><input id="lvOn" type="checkbox"><span>곡마다 다른 소리 크기 자동으로 맞추기</span></label>
+      <span><span class="lb">맞출 크기</span><span class="seg sseg" role="group" aria-label="맞출 크기"><button class="btn" data-lv="-14" type="button">높게</button><button class="btn" data-lv="-18" type="button">보통</button><button class="btn" data-lv="-23" type="button">낮게</button></span></span>
+      <div class="lvnote" id="lvHint">원본 파일은 바꾸지 않습니다. 켜 두면 나중에 넣는 곡도 저절로 재어 맞춥니다. 전체가 작아지면 스피커나 믹서에서 올립니다.</div>
+      <div class="lvnote warn" id="lvWarn" hidden><span></span><button id="lvZero" class="btn" type="button">직접 조절을 모두 0으로</button></div>
+    </div>
+    <div class="lvbody"><table class="lvt"><thead><tr><th>곡 이름</th><th class="hb">원래 크기와 맞춘 크기</th><th class="r">자동</th><th class="r">직접 조절(dB)</th><th>맞추기</th><th>들어 보기</th></tr></thead><tbody id="lvList"></tbody></table></div>
+  </section>
+</div>
+<div id="sheetModal" hidden>
+  <div class="dbg" id="shBg"></div>
+  <section class="setpanel shpanel" role="dialog" aria-label="큐시트">
+    <div class="dhead"><h2>큐시트</h2><span id="shMsg" class="shmsg" role="status"></span>
+      <button id="shOpen" class="btn" type="button" hidden>파일 열기</button><button id="shFolder" class="btn" type="button" hidden>폴더 열기</button>
+      <button id="shSave" class="btn lead" type="button">A4 PDF로 저장</button><button id="shClose" class="btn" type="button">닫기</button></div>
+    <div class="shmain">
+      <div class="shform" id="shForm">
+        <div class="sgrp"><h3>행사</h3>
+          <label class="srow" for="sh-title"><span>행사 이름</span><input id="sh-title" data-s="title" type="text" autocomplete="off" placeholder="예: 봄 음악회"></label>
+          <label class="srow" for="sh-date"><span>날짜</span><input id="sh-date" data-s="date" type="date"></label>
+          <label class="srow" for="sh-start"><span>시작 시각</span><input id="sh-start" data-s="start" type="time"></label>
+          <label class="srow" for="sh-anchor"><span>이 시각에 시작할 큐</span><select id="sh-anchor" data-s="anchor"></select></label>
+          <label class="srow" for="sh-place"><span>장소</span><input id="sh-place" data-s="place" type="text" autocomplete="off"></label>
+          <label class="srow" for="sh-by"><span>담당</span><input id="sh-by" data-s="by" type="text" autocomplete="off"></label>
+          <label for="sh-memo"><span class="shint">함께 알릴 말</span><textarea id="sh-memo" data-s="memo" rows="2" placeholder="예: 리허설 17:00, 비상 시 배경 음악 1번"></textarea></label></div>
+        <div class="sgrp"><h3>종이와 내용</h3>
+          <div class="srow"><span>내용</span><div class="seg sseg" role="group" aria-label="내용"><button class="btn" data-v="all" data-g="kind" type="button">모든 큐</button><button class="btn" data-v="main" data-g="kind" type="button">순서만</button></div></div>
+          <div class="srow"><span>A4 방향</span><div class="seg sseg" role="group" aria-label="A4 방향"><button class="btn" data-v="land" data-g="dir" type="button">가로</button><button class="btn" data-v="port" data-g="dir" type="button">세로</button></div></div>
+          <div class="srow"><span>글자</span><div class="seg sseg" role="group" aria-label="글자"><button class="btn" data-v="" data-g="big" type="button">보통</button><button class="btn" data-v="1" data-g="big" type="button">크게</button></div></div>
+          <p class="shint">손으로 적을 빈칸</p>
+          <div class="shcols" id="shCols"><label><input type="checkbox" value="조명"><span>조명</span></label><label><input type="checkbox" value="영상"><span>영상</span></label><label><input type="checkbox" value="무대"><span>무대</span></label><label><input type="checkbox" value="비고"><span>비고</span></label></div></div>
+        <div class="sgrp"><h3>예정 시간</h3>
+          <label class="srow" for="sh-gap"><span>곡이 끝난 뒤 여유(초)</span><input id="sh-gap" data-s="gap" type="number" min="0" step="5"></label>
+          <p class="shint">멘트나 배경 음악처럼 길이를 알 수 없는 순서입니다. 분:초로 적으면 시각이 맞춰집니다.</p>
+          <div class="shplan" id="shPlan"></div></div>
+      </div>
+      <div class="shview" id="shView" tabindex="0" aria-label="미리 보기"></div>
     </div>
   </section>
 </div>
@@ -1181,6 +1339,7 @@ body[data-mode="perf"] #list li.addli{display:none}
   <button type="button" role="menuitem" data-plus="fade" style="--c:var(--t-fade)"><span class="dot"></span>페이드<small>볼륨 바꾸기</small></button>
   <button type="button" role="menuitem" data-plus="stop" style="--c:var(--t-stop)"><span class="dot"></span>정지<small>재생 멈추기</small></button>
   <button type="button" role="menuitem" data-plus="wait" style="--c:var(--t-wait)"><span class="dot"></span>대기<small>시간 두기</small></button>
+  <button type="button" role="menuitem" data-plus="trigger" style="--c:var(--t-trigger)"><span class="dot"></span>트리거<small>멘트 듣고 시작</small></button>
   <hr>
   <button type="button" role="menuitem" data-plus="memo" style="--c:var(--t-memo)"><span class="dot"></span>메모<small>소리 없음</small></button>
   <button type="button" role="menuitem" data-plus="section"><span class="dot"></span>섹션<small>구간 나누기</small></button>
@@ -1227,7 +1386,7 @@ body[data-mode="perf"] #list li.addli{display:none}
 <script>
 /* ---------- 다국어(한국어·English): 언어는 설정에서 고르며, 바꾸면 화면을 다시 불러온다 ---------- */
 var LANG=(function(){try{var v=localStorage.getItem('winqlab.lang');if(v==='ko'||v==='en')return v}catch(e){}return /^ko/i.test(navigator.language||'')?'ko':'en'})();
-/*I18N-BEGIN*/var I18N={en:{"추가할 큐 유형":"Cue type to add","파일 고르기":"Choose files","볼륨 바꾸기":"Change volume","재생 멈추기":"Stop playback","시간 두기":"Pause for time","소리 없음":"No sound","구간 나누기":"Divide into parts","설정":"Settings","언어":"Language","언어를 바꾸면 화면을 다시 불러옵니다. 큐 목록·라이브러리·이벤트는 그대로 남습니다.":"Changing the language reloads the screen. Your cue list, library and events are kept.","재생":"Playback","STOP을 한 번 누르면 이 시간 동안 줄어들며 멈추고, 연달아 누르면 바로 멈춥니다.":"Press STOP once to fade out over this time; press it twice to stop at once.","화면":"Display","공연 모드 글자 맞춤":"Fit text in Show mode","화면 설정 초기화":"Reset display settings","초기화":"Reset","글자·메모 크기, 오른쪽 창 폭, 지난 큐 흐리게, 글자 맞춤을 처음 상태로 되돌립니다.":"Restores text and memo size, right panel width, Dim past cues and Fit text to their defaults.","단축키":"Keyboard shortcuts","모두 정지 (두 번 누르면 즉시)":"Stop all (press twice to stop at once)","일시정지 / 이어서 재생":"Pause / resume","스탠바이 큐 이동":"Move the standby cue","볼륨 곡선에서 고른 점 삭제":"Delete the selected curve point","정보":"About","큐 기반 공연 음향 재생 프로그램":"Cue-based show audio playback","곡 등록":"Add tracks","곡 라이브러리":"Track library","곡선 위를 누르면 점 추가, 점을 끌어 이동, 점을 두 번 누르면 삭제. 0 dB가 이 큐의 기본 볼륨입니다.":"Click the curve to add a point, drag to move, double-click to delete. 0 dB is this cue's base volume.","곡선 초기화":"Reset curve","공연":"Show","글자":"Text","길이":"Length","내용":"Details","다음":"Next","다음 큐":"Next","닫기":"Close","대기":"Wait","드래그로 순서 변경":"Reorder by dragging","라이브러리":"Library","마스터":"Master","맞춤":"Fit","메모":"Memo","모두 정지 페이드(초)":"Stop-all fade (s)","모두 정지(두 번 누르면 즉시)":"Stop all (press twice to stop at once)","번호":"No.","볼륨 곡선":"Volume curve","볼륨(dB)":"Volume (dB)","섹션":"Section","순서 변경 중입니다. 줄을 끌어 원하는 위치에 놓으세요. 끝나면 「드래그로 순서 변경」을 다시 누르세요.":"Reordering. Drag a row to a new position. When done, click “Reorder by dragging” again.","스탠바이":"Standby","시간(초)":"Time (s)","시스템 기본 장치":"System default device","예시로 되돌리기":"Restore samples","오디오 파일 추가":"Add audio files","웹 큐 플레이어":"GoPause","유형":"Type","이 큐 미리 듣기":"Preview this cue","이름":"Name","이벤트 목록":"Events","이벤트 전체":"Event total","일시정지":"Pause","재생 중":"Playing","전체":"Total","전체 비우기":"Clear all","점 삭제":"Delete point","점을 고르면 여기에서 숫자로 고칠 수 있습니다.":"Select a point to edit its values here.","정지":"Stop","정지 상태":"Stopped","지난 큐 흐리게":"Dim past cues","출력":"Output","큐 속성":"Cue properties","큐 이동":"Move cue","페이드":"Fade","편집":"Edit","한 번 등록한 곡은 여러 이벤트에서 다시 씁니다.":"Tracks you add once can be reused in any event.","현재 큐 목록 저장":"Save current cue list","이 PC에 저장됨":"Saved on this PC","가장 최근에 시작한 오디오의 남은 시간":"Time left on the most recently started audio","공연 모드 글자 크기":"Show mode text size","공연 모드 메모 크기":"Show mode memo size","글자 작게":"Smaller text","글자 크게":"Larger text","끌어서 폭 조절, 두 번 누르면 기본 폭":"Drag to resize, double-click for default width","메모 작게":"Smaller memo","메모 크게":"Larger memo","볼륨 곡선 편집":"Edit volume curve","소리를 내보낼 장치":"Device to play sound through","스탠바이보다 위에 있는 지난 큐를 흐리게 표시":"Dim cues above the one now playing","오른쪽 창 폭 조절":"Resize right panel","이벤트 이름 (예: 봄 음악회)":"Event name (e.g. Spring concert)","이벤트 전체 시간: 오디오 큐 길이 + 대기 큐 시간 + 시작 전 대기의 합계":"Event total: audio cue lengths + wait cues + pre-waits","재생 상태":"Playback status","재생 위치":"Playback position","재생 조작":"Transport","큐 목록":"Cue list","큐 목록이 위아래로 꽉 차도록 글자 크기를 자동으로 맞춤 (−/+를 누르면 꺼짐)":"Automatically size text so the cue list fills the height (turns off when you press −/+)","화면 모드":"View mode","새 버전을 받는 페이지를 엽니다":"Open the download page","오디오 파일을 놓으면 큐로 추가됩니다":"Drop audio files to add them as cues","새 버전 ":"New version ","받기":"Get it","받는 페이지를 열지 못했습니다.":"Could not open the download page.","<li class=\"addli\"><button id=\"addPlus\" type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" title=\"목록 맨 끝에 큐 추가\"><span class=\"pl\">+</span>큐 추가</button></li>":"<li class=\"addli\"><button id=\"addPlus\" type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" title=\"Add a cue at the end of the list\"><span class=\"pl\">+</span>Add cue</button></li>","재생 중에는 언어를 바꿀 수 없습니다. 먼저 모두 정지하세요.":"You can't change the language during playback. Stop all first.","언어 설정을 저장하지 못했습니다.":"Could not save the language setting.","화면 설정을 초기화했습니다.":"Display settings were reset.","까지":"","  외 ":"  +"," (변경됨)":" (modified)"," (현재)":" (current)"," · 길이 모름 ":" · unknown length: "," 외 ":" +"," 이름":" name"," 이미 있는 곡은 건너뛰었습니다.":" Tracks already in the library were skipped."," 저장</small></span>":" saved</small></span>","\">(연결 안 됨) 마지막으로 고른 장치</option>":"\">(not connected) last selected device</option>","\">불러오기</button><button class=\"btn danger\" type=\"button\" data-ev-del=\"":"\">Load</button><button class=\"btn danger\" type=\"button\" data-ev-del=\"","\">삭제</button></div>":"\">Delete</button></div>","\">큐로 추가</button><button class=\"btn danger\" type=\"button\" data-lib-del=\"":"\">Add as cue</button><button class=\"btn danger\" type=\"button\" data-lib-del=\"","%에서 줄였습니다":"% so the memo fits on screen","). WAV나 MP3로 바꿔 넣어 주세요.":"). Please convert it to WAV or MP3 and add it again.",", 현재 목록에서 ":", used ",". WAV(PCM)나 MP3로 바꿔 넣어 주세요.":". Please convert it to WAV (PCM) or MP3 and add it again.",". WAV나 MP3로 바꿔 넣어 주세요.":". Please convert it to WAV or MP3 and add it again.",". 이 PC 안에는 저장되었습니다.":". It is still saved on this PC.","</b></span><button id=\"envOpen\" class=\"btn\" type=\"button\">곡선 편집</button></div><canvas id=\"envMini\" height=\"44\"></canvas></div>":"</b></span><button id=\"envOpen\" class=\"btn\" type=\"button\">Edit curve</button></div><canvas id=\"envMini\" height=\"44\"></canvas></div>","</code></span><button id=\"libOpen\" class=\"btn\" type=\"button\">폴더 열기</button><button id=\"libRescan\" class=\"btn\" type=\"button\">폴더 다시 읽기</button>":"</code></span><button id=\"libOpen\" class=\"btn\" type=\"button\">Open folder</button><button id=\"libRescan\" class=\"btn\" type=\"button\">Rescan folder</button>","</span><button id=\"relink\" class=\"btn\" type=\"button\">파일 ":"</span><button id=\"relink\" class=\"btn\" type=\"button\">","<button class=\"btn\" data-act=\"dup\" type=\"button\">복제</button><button class=\"btn danger\" data-act=\"del\" type=\"button\">삭제</button></div>":"<button class=\"btn\" data-act=\"dup\" type=\"button\">Duplicate</button><button class=\"btn danger\" data-act=\"del\" type=\"button\">Delete</button></div>","<div class=\"acts\"><button class=\"btn\" data-act=\"play\" type=\"button\">이 큐만 재생</button><button class=\"btn\" data-act=\"up\" type=\"button\">위로</button><button class=\"btn\" data-act=\"down\" type=\"button\">아래로</button>":"<div class=\"acts\"><button class=\"btn\" data-act=\"play\" type=\"button\">Play this cue only</button><button class=\"btn\" data-act=\"up\" type=\"button\">Move up</button><button class=\"btn\" data-act=\"down\" type=\"button\">Move down</button>","<div class=\"acts\"><button class=\"btn\" data-act=\"up\" type=\"button\">위로</button><button class=\"btn\" data-act=\"down\" type=\"button\">아래로</button>":"<div class=\"acts\"><button class=\"btn\" data-act=\"up\" type=\"button\">Move up</button><button class=\"btn\" data-act=\"down\" type=\"button\">Move down</button>","<div class=\"form\"><label class=\"w3\" for=\"f-name\">섹션 이름<input id=\"f-name\" data-k=\"name\" data-t=\"str\" type=\"text\" value=\"":"<div class=\"form\"><label class=\"w3\" for=\"f-name\">Section name<input id=\"f-name\" data-k=\"name\" data-t=\"str\" type=\"text\" value=\"","<div class=\"mt mn\">메모 없음</div>":"<div class=\"mt mn\">No memo</div>","<div class=\"w3 envmini\"><div class=\"envhead\"><span>볼륨 곡선 <b>":"<div class=\"w3 envmini\"><div class=\"envhead\"><span>Volume curve <b>","<label class=\"w2\" for=\"f-target\">정지 대상<select id=\"f-target\" data-k=\"target\" data-t=\"str\">":"<label class=\"w2\" for=\"f-target\">Stop target<select id=\"f-target\" data-k=\"target\" data-t=\"str\">","<label class=\"w3\" for=\"f-cont\">다음 큐 연결<select id=\"f-cont\" data-k=\"cont\" data-t=\"str\">":"<label class=\"w3\" for=\"f-cont\">Continue to next cue<select id=\"f-cont\" data-k=\"cont\" data-t=\"str\">","<label class=\"w3\" for=\"f-level\"><span>목표 볼륨 <b id=\"volTxt\">":"<label class=\"w3\" for=\"f-level\"><span>Target volume <b id=\"volTxt\">","<label class=\"w3\" for=\"f-note\">메모 (공연 모드 오른쪽 아래에 크게 표시)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"3\" placeholder=\"예: 멘트 끝나면 GO, 2절 후 페이드아웃\">":"<label class=\"w3\" for=\"f-note\">Memo (shown large on the right in Show mode)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"3\" placeholder=\"e.g. GO after the speech, fade out after verse 2\">","<label class=\"w3\" for=\"f-note\">섹션 메모 (목록의 섹션 줄에 표시)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"2\" placeholder=\"예: 2부 시작 전 무대 전환 3분\">":"<label class=\"w3\" for=\"f-note\">Section memo (shown on the section)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"2\" placeholder=\"e.g. 3-minute stage change before part 2\">","<label class=\"w3\" for=\"f-target\">대상 오디오 큐<select id=\"f-target\" data-k=\"target\" data-t=\"str\">":"<label class=\"w3\" for=\"f-target\">Target audio cue<select id=\"f-target\" data-k=\"target\" data-t=\"str\">","<label class=\"w3\" for=\"f-vol\"><span>볼륨 <b id=\"volTxt\">":"<label class=\"w3\" for=\"f-vol\"><span>Volume <b id=\"volTxt\">","<li class=\"empty\">「오디오 파일 추가」를 누르거나 파일을 끌어다 놓으면 큐가 만들어집니다.</li>":"<li class=\"empty\">Click “Add audio files” or drop files here to create cues.</li>","<option value=\"\">선택 안 함</option>":"<option value=\"\">None</option>","<option value=\"\">시스템 기본 장치</option>":"<option value=\"\">System default device</option>","<p class=\"none\" style=\"margin:8px 0 0;font-size:12px\">섹션은 소리를 내지 않는 구분 줄입니다. GO는 섹션을 건너뛰고 다음 큐를 재생합니다.</p>":"<p class=\"none\" style=\"margin:8px 0 0;font-size:12px\">A section is a silent divider. GO skips sections and plays the next cue.</p>","<p class=\"none\">등록한 곡이 없습니다. 「곡 등록」을 누르거나 큐 목록에 오디오 파일을 추가하면 여기에 쌓입니다.</p>":"<p class=\"none\">No tracks yet. Click “Add tracks” or add audio files to the cue list and they will appear here.</p>","<p class=\"none\">목록에서 큐를 누르면 여기에서 고칩니다.</p>":"<p class=\"none\">Select a cue in the list to edit it here.</p>","<p class=\"none\">재생 중인 큐가 없습니다.</p>":"<p class=\"none\">Nothing is playing.</p>","<p class=\"none\">저장한 이벤트가 없습니다. 이름을 적고 「현재 큐 목록 저장」을 누르세요.</p>":"<p class=\"none\">No saved events. Enter a name and click “Save current cue list”.</p>","<small>큐 ":"<small>","<span>곡을 등록하면 이 폴더에 자동으로 복사됩니다: <code>":"<span>Added tracks are copied to this folder automatically: <code>","<span>이 화면에서는 곡이 이 기기의 브라우저 안에만 저장됩니다. PC 프로그램(GoPause)은 음악\\GoPause\\라이브러리 폴더에 자동으로 복사합니다.</span>":"<span>In this web version, tracks are stored only in this browser. The Windows app (GoPause) copies them to the Music\\GoPause\\Library folder automatically.</span>",">끝나면 정지</label>":">Stop when done</label>",">반복</label>":">Loop</label>",">재생 중인 모든 큐</option>":">All playing cues</option>","GO를 눌러야 다음 큐로":"Wait for GO","WAV로 바꿨습니다: ":"Converted to WAV: ","WMA는 PC 프로그램(GoPause)에서 넣으면 WAV로 자동 변환됩니다. 이 화면에서는 WAV나 MP3로 바꿔 넣어 주세요.":"WMA files are converted to WAV automatically in the Windows app (GoPause). In this web version, please convert them to WAV or MP3 first.","WMA를 WAV로 바꾸는 중입니다: ":"Converting WMA to WAV: ","WMA를 바꾸지 못했습니다: ":"Could not convert WMA: ","개":"","개 큐를 추가했습니다.":" cues added.","개, ":" cues, ","개를 찾았습니다.":" new tracks in the folder.","고른 출력 장치를 쓸 수 없어 시스템 기본 장치로 내보냅니다.":"The selected output device is unavailable, so the system default device is used.","곡":" tracks","곡선 위를 눌러 첫 점을 만드세요.":"Click on the curve to add the first point.","곡을 등록했습니다.":" tracks added.","길이 확인 중":"Checking length","끝 지점(0=끝까지)":"End (s, 0 = to end)","끝나면":"After","끝나면 정지":"Stop when done","대기 ":"Wait ","대기 시간(초)":"Wait time (s)","대상 없음":"No target","라이브러리 폴더에 복사하지 못했습니다: ":"Could not copy to the library folder: ","라이브러리: ":"Library: ","맞춤 ":"Fit ","메모가 화면을 넘지 않도록 ":"Reduced from ","멘트가 끝나면 GO":"GO when the speech ends","목록 끝":"End of list","목록 끝. 큐를 눌러 다시 선택하세요":"End of list. Click a cue to select it again","무음":"Silence","바꾸기":"Replace file","반복":"Loop","번":"","번 사용":"× in the current list","번 점":" · point","번 큐 이름":" · Cue name","볼륨 곡선 ":"Volume curve ","볼륨 곡선: ":"Volume curve: ","불러왔습니다: ":"Loaded: ","브라우저가 재생을 막았습니다. GO 버튼을 직접 눌러 주세요.":"The browser blocked playback. Please press the GO button.","사회자 멘트 (소리 없음)":"Host speech (no sound)","사회자 소개가 끝나면 바로":"Right after the host introduction","새 섹션":"New section","새로 찾은 곡이 없습니다.":"No new tracks found.","소리 출력: ":"Audio output: ","속도(%)":"Speed (%)","순서 변경 끝내기":"Finish reordering","시작 전 대기(초)":"Pre-wait (s)","시작 지점(초)":"Start (s)","없음":"None","연결":"Link file","예시 차임.wav":"Sample chime.wav","예시 카운트.wav":"Sample count.wav","예시 패드.wav":"Sample pad.wav","오디오":"Audio","오디오가 아닌 파일은 건너뛰었습니다.":"Files that are not audio were skipped.","오류":"error","오프닝 패드 (예시)":"Opening pad (sample)","이 브라우저에 저장됨":"Saved in this browser","이 큐가 끝나면 다음 큐 시작":"Start next cue when this one ends","이 큐와 함께 다음 큐도 시작":"Start next cue together","이벤트 이름을 입력하세요.":"Please enter an event name.","일시정지 ":"Paused ","재생 중인 모든 큐":"All playing cues","재생할 수 없는 파일입니다: ":"This file cannot be played: ","재생할 수 없는 형식이라 건너뛰었습니다: ":"Skipped an unsupported format: ","저장 불가, 창을 닫으면 사라짐":"Cannot save; lost when closed","저장했습니다: ":"Saved: ","점":" pts","정지 중":"Stopping","차임 (예시)":"Chime (sample)","초":"s","출력 장치 ":"Output device ","카운트 (예시)":"Count-in (sample)","큐가 없습니다":"No cues","큐로 추가했습니다: ":"Added as cue: ","파일 없음":"File missing","파일이 연결되지 않았습니다":"No file linked","파일이 연결되지 않았습니다: ":"No file linked: ","패드 줄이기":"Lower the pad","패드 페이드아웃":"Fade out the pad","페이드 시간(초)":"Fade time (s)","페이드 인 ":"Fade in ","페이드 인(초)":"Fade in (s)","폴더를 열지 못했습니다.":"Could not open the folder.","폴더에서 새 곡 ":"Found ","한 번 더 누르면 되돌림":"Press again to restore","한 번 더 누르면 비움":"Press again to clear","한 번 더 누르면 삭제":"Press again to delete","한 번 더 누르면 초기화":"Press again to reset","한 번 더 누르면 현재 목록을 바꿈":"Press again to replace the current list","함께":"With"}};/*I18N-END*/
+/*I18N-BEGIN*/var I18N={en:{"추가할 큐 유형":"Cue type to add","파일 고르기":"Choose files","볼륨 바꾸기":"Change volume","재생 멈추기":"Stop playback","시간 두기":"Pause for time","소리 없음":"No sound","구간 나누기":"Divide into parts","설정":"Settings","언어":"Language","언어를 바꾸면 화면을 다시 불러옵니다. 큐 목록·라이브러리·이벤트는 그대로 남습니다.":"Changing the language reloads the screen. Your cue list, library and events are kept.","재생":"Playback","STOP을 한 번 누르면 이 시간 동안 줄어들며 멈추고, 연달아 누르면 바로 멈춥니다.":"Press STOP once to fade out over this time; press it twice to stop at once.","화면":"Display","공연 모드 글자 맞춤":"Fit text in Show mode","화면 설정 초기화":"Reset display settings","초기화":"Reset","글자·메모 크기, 오른쪽 창 폭, 지난 큐 흐리게, 글자 맞춤을 처음 상태로 되돌립니다.":"Restores text and memo size, right panel width, Dim past cues and Fit text to their defaults.","단축키":"Keyboard shortcuts","모두 정지 (두 번 누르면 즉시)":"Stop all (press twice to stop at once)","일시정지 / 이어서 재생":"Pause / resume","스탠바이 큐 이동":"Move the standby cue","볼륨 곡선에서 고른 점 삭제":"Delete the selected curve point","정보":"About","큐 기반 공연 음향 재생 프로그램":"Cue-based show audio playback","곡 등록":"Add tracks","곡 라이브러리":"Track library","곡선 위를 누르면 점 추가, 점을 끌어 이동, 점을 두 번 누르면 삭제. 0 dB가 이 큐의 기본 볼륨입니다.":"Click the curve to add a point, drag to move, double-click to delete. 0 dB is this cue's base volume.","곡선 초기화":"Reset curve","공연":"Show","글자":"Text","길이":"Length","내용":"Details","다음":"Next","다음 큐":"Next","닫기":"Close","대기":"Wait","드래그로 순서 변경":"Reorder","라이브러리":"Library","마스터":"Master","맞춤":"Fit","메모":"Memo","모두 정지 페이드(초)":"Stop-all fade (s)","모두 정지(두 번 누르면 즉시)":"Stop all (press twice to stop at once)","번호":"No.","볼륨 곡선":"Volume curve","볼륨(dB)":"Volume (dB)","섹션":"Section","순서 변경 중입니다. 줄을 끌어 원하는 위치에 놓으세요. 끝나면 「드래그로 순서 변경」을 다시 누르세요.":"Reordering. Drag a row to a new position. When done, click “Reorder” again.","스탠바이":"Standby","시간(초)":"Time (s)","시스템 기본 장치":"System default device","예시로 되돌리기":"Restore samples","오디오 파일 추가":"Add audio files","웹 큐 플레이어":"GoPause","유형":"Type","이 큐 미리 듣기":"Preview this cue","이름":"Name","이벤트 목록":"Events","이벤트 전체":"Event total","일시정지":"Pause","재생 중":"Playing","전체":"Total","전체 비우기":"Clear all","점 삭제":"Delete point","점을 고르면 여기에서 숫자로 고칠 수 있습니다.":"Select a point to edit its values here.","정지":"Stop","정지 상태":"Stopped","지난 큐 흐리게":"Dim past cues","출력":"Output","큐 속성":"Cue properties","큐 이동":"Move cue","페이드":"Fade","편집":"Edit","한 번 등록한 곡은 여러 이벤트에서 다시 씁니다.":"Tracks you add once can be reused in any event.","현재 큐 목록 저장":"Save current cue list","이 PC에 저장됨":"Saved on this PC","가장 최근에 시작한 오디오의 남은 시간":"Time left on the most recently started audio","공연 모드 글자 크기":"Show mode text size","공연 모드 메모 크기":"Show mode memo size","글자 작게":"Smaller text","글자 크게":"Larger text","끌어서 폭 조절, 두 번 누르면 기본 폭":"Drag to resize, double-click for default width","메모 작게":"Smaller memo","메모 크게":"Larger memo","볼륨 곡선 편집":"Edit volume curve","소리를 내보낼 장치":"Device to play sound through","스탠바이보다 위에 있는 지난 큐를 흐리게 표시":"Dim cues above the one now playing","오른쪽 창 폭 조절":"Resize right panel","이벤트 이름 (예: 봄 음악회)":"Event name (e.g. Spring concert)","이벤트 전체 시간: 오디오 큐 길이 + 대기 큐 시간 + 시작 전 대기의 합계":"Event total: audio cue lengths + wait cues + pre-waits","재생 상태":"Playback status","재생 위치":"Playback position","재생 조작":"Transport","큐 목록":"Cue list","큐 목록이 위아래로 꽉 차도록 글자 크기를 자동으로 맞춤 (−/+를 누르면 꺼짐)":"Automatically size text so the cue list fills the height (turns off when you press −/+)","화면 모드":"View mode","새 버전을 받는 페이지를 엽니다":"Open the download page","오디오 파일을 놓으면 큐로 추가됩니다":"Drop audio files to add them as cues","새 버전 ":"New version ","받기":"Get it","받는 페이지를 열지 못했습니다.":"Could not open the download page.","<li class=\"addli\"><button id=\"addPlus\" type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" title=\"목록 맨 끝에 큐 추가\"><span class=\"pl\">+</span>큐 추가</button></li>":"<li class=\"addli\"><button id=\"addPlus\" type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" title=\"Add a cue at the end of the list\"><span class=\"pl\">+</span>Add cue</button></li>","재생 중에는 언어를 바꿀 수 없습니다. 먼저 모두 정지하세요.":"You can't change the language during playback. Stop all first.","언어 설정을 저장하지 못했습니다.":"Could not save the language setting.","화면 설정을 초기화했습니다.":"Display settings were reset.","까지":"","  외 ":"  +"," (변경됨)":" (modified)"," (현재)":" (current)"," · 길이 모름 ":" · unknown length: "," 외 ":" +"," 이름":" name"," 이미 있는 곡은 건너뛰었습니다.":" Tracks already in the library were skipped."," 저장</small></span>":" saved</small></span>","\">(연결 안 됨) 마지막으로 고른 장치</option>":"\">(not connected) last selected device</option>","\">불러오기</button><button class=\"btn danger\" type=\"button\" data-ev-del=\"":"\">Load</button><button class=\"btn danger\" type=\"button\" data-ev-del=\"","\">삭제</button></div>":"\">Delete</button></div>","\">큐로 추가</button><button class=\"btn danger\" type=\"button\" data-lib-del=\"":"\">Add as cue</button><button class=\"btn danger\" type=\"button\" data-lib-del=\"","%에서 줄였습니다":"% so the memo fits on screen","). WAV나 MP3로 바꿔 넣어 주세요.":"). Please convert it to WAV or MP3 and add it again.",", 현재 목록에서 ":", used ",". WAV(PCM)나 MP3로 바꿔 넣어 주세요.":". Please convert it to WAV (PCM) or MP3 and add it again.",". WAV나 MP3로 바꿔 넣어 주세요.":". Please convert it to WAV or MP3 and add it again.",". 이 PC 안에는 저장되었습니다.":". It is still saved on this PC.","</b></span><button id=\"envOpen\" class=\"btn\" type=\"button\">곡선 편집</button></div><canvas id=\"envMini\" height=\"44\"></canvas></div>":"</b></span><button id=\"envOpen\" class=\"btn\" type=\"button\">Edit curve</button></div><canvas id=\"envMini\" height=\"44\"></canvas></div>","</code></span><button id=\"libOpen\" class=\"btn\" type=\"button\">폴더 열기</button><button id=\"libRescan\" class=\"btn\" type=\"button\">폴더 다시 읽기</button>":"</code></span><button id=\"libOpen\" class=\"btn\" type=\"button\">Open folder</button><button id=\"libRescan\" class=\"btn\" type=\"button\">Rescan folder</button>","</span><button id=\"relink\" class=\"btn\" type=\"button\">파일 ":"</span><button id=\"relink\" class=\"btn\" type=\"button\">","<button class=\"btn\" data-act=\"dup\" type=\"button\">복제</button><button class=\"btn danger\" data-act=\"del\" type=\"button\">삭제</button></div>":"<button class=\"btn\" data-act=\"dup\" type=\"button\">Duplicate</button><button class=\"btn danger\" data-act=\"del\" type=\"button\">Delete</button></div>","<div class=\"acts\"><button class=\"btn\" data-act=\"play\" type=\"button\">이 큐만 재생</button><button class=\"btn\" data-act=\"up\" type=\"button\">위로</button><button class=\"btn\" data-act=\"down\" type=\"button\">아래로</button>":"<div class=\"acts\"><button class=\"btn\" data-act=\"play\" type=\"button\">Play this cue only</button><button class=\"btn\" data-act=\"up\" type=\"button\">Move up</button><button class=\"btn\" data-act=\"down\" type=\"button\">Move down</button>","<div class=\"acts\"><button class=\"btn\" data-act=\"up\" type=\"button\">위로</button><button class=\"btn\" data-act=\"down\" type=\"button\">아래로</button>":"<div class=\"acts\"><button class=\"btn\" data-act=\"up\" type=\"button\">Move up</button><button class=\"btn\" data-act=\"down\" type=\"button\">Move down</button>","<div class=\"form\"><label class=\"w3\" for=\"f-name\">섹션 이름<input id=\"f-name\" data-k=\"name\" data-t=\"str\" type=\"text\" value=\"":"<div class=\"form\"><label class=\"w3\" for=\"f-name\">Section name<input id=\"f-name\" data-k=\"name\" data-t=\"str\" type=\"text\" value=\"","<div class=\"mt mn\">메모 없음</div>":"<div class=\"mt mn\">No memo</div>","<div class=\"w3 envmini\"><div class=\"envhead\"><span>볼륨 곡선 <b>":"<div class=\"w3 envmini\"><div class=\"envhead\"><span>Volume curve <b>","<label class=\"w2\" for=\"f-target\">정지 대상<select id=\"f-target\" data-k=\"target\" data-t=\"str\">":"<label class=\"w2\" for=\"f-target\">Stop target<select id=\"f-target\" data-k=\"target\" data-t=\"str\">","<label class=\"w3\" for=\"f-cont\">다음 큐 연결<select id=\"f-cont\" data-k=\"cont\" data-t=\"str\">":"<label class=\"w3\" for=\"f-cont\">Continue to next cue<select id=\"f-cont\" data-k=\"cont\" data-t=\"str\">","<label class=\"w3\" for=\"f-level\"><span>목표 볼륨 <b id=\"volTxt\">":"<label class=\"w3\" for=\"f-level\"><span>Target volume <b id=\"volTxt\">","<label class=\"w3\" for=\"f-note\">메모 (공연 모드 오른쪽 아래에 크게 표시)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"3\" placeholder=\"예: 멘트 끝나면 GO, 2절 후 페이드아웃\">":"<label class=\"w3\" for=\"f-note\">Memo (shown large on the right in Show mode)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"3\" placeholder=\"e.g. GO after the speech, fade out after verse 2\">","<label class=\"w3\" for=\"f-note\">섹션 메모 (목록의 섹션 줄에 표시)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"2\" placeholder=\"예: 2부 시작 전 무대 전환 3분\">":"<label class=\"w3\" for=\"f-note\">Section memo (shown on the section)<textarea id=\"f-note\" data-k=\"note\" data-t=\"str\" rows=\"2\" placeholder=\"e.g. 3-minute stage change before part 2\">","<label class=\"w3\" for=\"f-target\">대상 오디오 큐<select id=\"f-target\" data-k=\"target\" data-t=\"str\">":"<label class=\"w3\" for=\"f-target\">Target audio cue<select id=\"f-target\" data-k=\"target\" data-t=\"str\">","<label class=\"w3\" for=\"f-vol\"><span>볼륨 <b id=\"volTxt\">":"<label class=\"w3\" for=\"f-vol\"><span>Volume <b id=\"volTxt\">","<li class=\"empty\">「오디오 파일 추가」를 누르거나 파일을 끌어다 놓으면 큐가 만들어집니다.</li>":"<li class=\"empty\">Click “Add audio files” or drop files here to create cues.</li>","<option value=\"\">선택 안 함</option>":"<option value=\"\">None</option>","<option value=\"\">시스템 기본 장치</option>":"<option value=\"\">System default device</option>","<p class=\"none\" style=\"margin:8px 0 0;font-size:12px\">섹션은 소리를 내지 않는 구분 줄입니다. GO는 섹션을 건너뛰고 다음 큐를 재생합니다.</p>":"<p class=\"none\" style=\"margin:8px 0 0;font-size:12px\">A section is a silent divider. GO skips sections and plays the next cue.</p>","<p class=\"none\">등록한 곡이 없습니다. 「곡 등록」을 누르거나 큐 목록에 오디오 파일을 추가하면 여기에 쌓입니다.</p>":"<p class=\"none\">No tracks yet. Click “Add tracks” or add audio files to the cue list and they will appear here.</p>","<p class=\"none\">목록에서 큐를 누르면 여기에서 고칩니다.</p>":"<p class=\"none\">Select a cue in the list to edit it here.</p>","<p class=\"none\">재생 중인 큐가 없습니다.</p>":"<p class=\"none\">Nothing is playing.</p>","<p class=\"none\">저장한 이벤트가 없습니다. 이름을 적고 「현재 큐 목록 저장」을 누르세요.</p>":"<p class=\"none\">No saved events. Enter a name and click “Save current cue list”.</p>","<small>큐 ":"<small>","<span>곡을 등록하면 이 폴더에 자동으로 복사됩니다: <code>":"<span>Added tracks are copied to this folder automatically: <code>","<span>이 화면에서는 곡이 이 기기의 브라우저 안에만 저장됩니다. PC 프로그램(GoPause)은 음악\\GoPause\\라이브러리 폴더에 자동으로 복사합니다.</span>":"<span>In this web version, tracks are stored only in this browser. The Windows app (GoPause) copies them to the Music\\GoPause\\Library folder automatically.</span>",">끝나면 정지</label>":">Stop when done</label>",">반복</label>":">Loop</label>",">재생 중인 모든 큐</option>":">All playing cues</option>","GO를 눌러야 다음 큐로":"Wait for GO","WAV로 바꿨습니다: ":"Converted to WAV: ","WMA는 PC 프로그램(GoPause)에서 넣으면 WAV로 자동 변환됩니다. 이 화면에서는 WAV나 MP3로 바꿔 넣어 주세요.":"WMA files are converted to WAV automatically in the Windows app (GoPause). In this web version, please convert them to WAV or MP3 first.","WMA를 WAV로 바꾸는 중입니다: ":"Converting WMA to WAV: ","WMA를 바꾸지 못했습니다: ":"Could not convert WMA: ","개":"","개 큐를 추가했습니다.":" cues added.","개, ":" cues, ","개를 찾았습니다.":" new tracks in the folder.","고른 출력 장치를 쓸 수 없어 시스템 기본 장치로 내보냅니다.":"The selected output device is unavailable, so the system default device is used.","곡":" tracks","곡선 위를 눌러 첫 점을 만드세요.":"Click on the curve to add the first point.","곡을 등록했습니다.":" tracks added.","길이 확인 중":"Checking length","끝 지점(0=끝까지)":"End (s, 0 = to end)","끝나면":"After","끝나면 정지":"Stop when done","대기 ":"Wait ","대기 시간(초)":"Wait time (s)","대상 없음":"No target","라이브러리 폴더에 복사하지 못했습니다: ":"Could not copy to the library folder: ","라이브러리: ":"Library: ","맞춤 ":"Fit ","메모가 화면을 넘지 않도록 ":"Reduced from ","멘트가 끝나면 GO":"GO when the speech ends","목록 끝":"End of list","목록 끝. 큐를 눌러 다시 선택하세요":"End of list. Click a cue to select it again","무음":"Silence","바꾸기":"Replace file","반복":"Loop","번":"","번 사용":"× in the current list","번 점":" · point","번 큐 이름":" · Cue name","볼륨 곡선 ":"Volume curve ","볼륨 곡선: ":"Volume curve: ","불러왔습니다: ":"Loaded: ","브라우저가 재생을 막았습니다. GO 버튼을 직접 눌러 주세요.":"The browser blocked playback. Please press the GO button.","사회자 멘트 (소리 없음)":"Host speech (no sound)","사회자 소개가 끝나면 바로":"Right after the host introduction","새 섹션":"New section","새로 찾은 곡이 없습니다.":"No new tracks found.","소리 출력: ":"Audio output: ","속도(%)":"Speed (%)","순서 변경 끝내기":"Finish reordering","시작 전 대기(초)":"Pre-wait (s)","시작 지점(초)":"Start (s)","없음":"None","연결":"Link file","예시 차임.wav":"Sample chime.wav","예시 카운트.wav":"Sample count.wav","예시 패드.wav":"Sample pad.wav","오디오":"Audio","오디오가 아닌 파일은 건너뛰었습니다.":"Files that are not audio were skipped.","오류":"error","오프닝 패드 (예시)":"Opening pad (sample)","이 브라우저에 저장됨":"Saved in this browser","이 큐가 끝나면 다음 큐 시작":"Start next cue when this one ends","이 큐와 함께 다음 큐도 시작":"Start next cue together","이벤트 이름을 입력하세요.":"Please enter an event name.","일시정지 ":"Paused ","재생 중인 모든 큐":"All playing cues","재생할 수 없는 파일입니다: ":"This file cannot be played: ","재생할 수 없는 형식이라 건너뛰었습니다: ":"Skipped an unsupported format: ","저장 불가, 창을 닫으면 사라짐":"Cannot save; lost when closed","저장했습니다: ":"Saved: ","점":" pts","정지 중":"Stopping","차임 (예시)":"Chime (sample)","초":"s","출력 장치 ":"Output device ","카운트 (예시)":"Count-in (sample)","큐가 없습니다":"No cues","큐로 추가했습니다: ":"Added as cue: ","파일 없음":"File missing","파일이 연결되지 않았습니다":"No file linked","파일이 연결되지 않았습니다: ":"No file linked: ","패드 줄이기":"Lower the pad","패드 페이드아웃":"Fade out the pad","페이드 시간(초)":"Fade time (s)","페이드 인 ":"Fade in ","페이드 인(초)":"Fade in (s)","폴더를 열지 못했습니다.":"Could not open the folder.","폴더에서 새 곡 ":"Found ","한 번 더 누르면 되돌림":"Press again to restore","한 번 더 누르면 비움":"Press again to clear","한 번 더 누르면 삭제":"Press again to delete","한 번 더 누르면 초기화":"Press again to reset","한 번 더 누르면 현재 목록을 바꿈":"Press again to replace the current list","함께":"With","트리거":"Trigger","멘트 듣고 시작":"Start on a spoken line","마이크 크기":"Microphone level","트리거 듣기":"Trigger listening","멘트 듣기 켜고 끄기":"Listening on / off","멘트를 들을 마이크":"Microphone for triggers","멘트를 듣는 마이크는 공연 모드에서 트리거가 스탠바이일 때와 「멘트 시험」을 누른 동안만 엽니다. 소리는 이 컴퓨터 안에서만 알아듣고, 저장하거나 인터넷으로 보내지 않습니다.":"The microphone listens only while a trigger is on standby in Show mode, or while you run Test line. Speech is recognized on this computer only. It is never saved or sent over the internet.","방금 멘트를 듣고 시작했습니다. 다음 큐는 잠시 뒤에 누르십시오.":"A spoken line just started this cue. Wait a moment before the next GO.","멘트 ":"Line ","멘트 없음":"No line set","곡 중에도 듣기":"Listens during playback","<label class=\"w3\" for=\"f-phrase\">들을 멘트 (한 줄에 하나, 그중 하나만 들려도 시작)<textarea id=\"f-phrase\" data-k=\"phrase\" data-t=\"str\" rows=\"3\" placeholder=\"예: 다음 곡은 봄날입니다\">":"<label class=\"w3\" for=\"f-phrase\">Spoken lines in Korean (one per line, any one starts the cue)<textarea id=\"f-phrase\" data-k=\"phrase\" data-t=\"str\" rows=\"3\" placeholder=\"e.g. 다음 곡은 봄날입니다\">","<label class=\"w3\" for=\"f-when\">듣기 시작":"<label class=\"w3\" for=\"f-when\">Start listening","재생 중인 곡이 끝나면 (권장)":"When the current track ends (recommended)","차례가 오면 바로 (곡이 나오는 중에도)":"As soon as it is on standby (even during a track)","<label class=\"w3\" for=\"f-sens\">알아듣는 정도":"<label class=\"w3\" for=\"f-sens\">Matching","까다롭게 (거의 똑같이 말해야 시작)":"Strict (must be nearly identical)","보통 (권장)":"Normal (recommended)","너그럽게 (조금 달라도 시작, 잘못 시작할 수 있음)":"Loose (small differences are fine, false starts possible)","실제로 할 말 그대로 한글로 적습니다. 다섯 글자가 넘고, 공연 중에 다른 때는 하지 않을 말이 좋습니다.":"Write the exact line in Korean letters. Triggers understand Korean speech only. Lines of five or more syllables that are not said at any other time work best.","한글로 두 글자 이상 적어야 들을 수 있습니다. 영어 말은 소리 나는 대로 적습니다: ":"Triggers need at least two Korean letters. Spell English words the way they sound in Korean: ","짧은 말은 놓치거나 비슷한 말에 잘못 시작하기 쉽습니다. 다섯 글자 이상을 권합니다: ":"Short lines are easy to miss or confuse. Five or more syllables are recommended: ","공연 모드에서 이 큐가 스탠바이가 되면 듣고, 멘트가 들리면 다음 큐를 시작합니다. GO를 누르면 기다리지 않고 바로 시작합니다.":"In Show mode, GoPause listens while this cue is on standby and starts the next cue when it hears the line. Press GO to start right away.","멘트 듣기를 켰습니다.":"Listening is on.","멘트 듣기를 껐습니다. GO로 시작합니다.":"Listening is off. Use GO.","컴퓨터가 바빠 멘트 듣기가 밀렸습니다. 다른 프로그램을 닫아 주십시오.":"This computer is too busy to keep up with listening. Please close other programs.","들은 말: ":"Heard: "," / 비슷한 정도 ":" / match ","알아들었습니다: ":"Recognized: ","멘트를 듣고 시작했습니다: ":"Started by the line: ","고른 마이크가 없어 기본 마이크로 듣습니다. ":"The selected microphone is missing, so the default one is used. ","마이크를 쓸 수 없습니다. 컴퓨터 설정의 마이크 권한을 켜 주십시오.":"Microphone access is blocked. Please allow it in your computer's settings.","마이크가 연결되어 있지 않습니다.":"No microphone is connected.","마이크를 열지 못했습니다. 다른 프로그램이 쓰고 있는지 확인해 주십시오.":"Could not open the microphone. Check whether another program is using it.","들을 멘트가 없습니다. GO로 시작합니다.":"No line to listen for. Use GO.","트리거 다음에 시작할 큐가 없습니다.":"There is no cue after this trigger.","멘트 듣기 꺼짐. GO로 시작합니다.":"Listening is off. Use GO.","화면을 한 번 누르면 듣기를 시작합니다.":"Click anywhere once to start listening.","멘트 알아듣기를 켜지 못했습니다. GO로 시작합니다.":"Speech recognition could not start. Use GO.","GO로 시작합니다.":"Use GO.","듣기 준비 중":"Getting ready to listen","일시정지 중에는 듣지 않습니다.":"Not listening while paused.","지금 곡이 끝나면 듣기 시작":"Listening starts when this track ends","듣는 중 ":"Listening for ","마이크에서 소리가 들어오지 않습니다. 마이크와 연결을 확인해 주십시오.":"No sound from the microphone. Check the microphone and its connection.","GO를 누르면 바로 시작합니다.":"Press GO to start right away.","듣기 끄기 (T)":"Stop listening (T)","듣기 켜기 (T)":"Start listening (T)","시험 끝내기":"End test","멘트 시험":"Test line","멘트 알아듣기를 켜지 못했습니다: ":"Speech recognition could not start: ","먼저 들을 멘트를 적습니다.":"Write a line first.","듣는 중입니다. 멘트를 말해 보십시오. 곡은 시작하지 않습니다.":"Listening. Say the line. No cue will start.","마이크로 멘트를 말해 보며 잘 알아듣는지 확인합니다. 곡은 시작하지 않습니다.":"Say the line into the microphone to check that it is recognized. No cue will start.","<option value=\"\">시스템 기본 마이크</option>":"<option value=\"\">System default microphone</option>","마이크 ":"Microphone ","오토큐":"Auto Go","진행자가 다음 곡을 소개하고 말을 멈추면 다음 큐를 시작합니다":"Starts the next cue when the host introduces it and stops talking","오토큐와 트리거":"Auto Go and triggers","오토큐: 다음 곡 소개를 듣고 시작":"Auto Go: start when the next song is introduced","오토큐 정도":"Auto Go sensitivity","신중하게 (확실할 때만 시작)":"Careful (start only when sure)","빠르게 (잘못 시작할 수 있음)":"Eager (may start by mistake)","오토큐는 진행자가 다음 곡을 소개하고 말을 멈추면 다음 큐를 시작합니다. 확실하지 않으면 시작하지 않고 GO를 기다립니다.":"Auto Go starts the next cue when the host introduces it and stops talking. When it isn't sure, it waits for GO. It understands Korean only.","마이크는 공연 모드에서 오토큐나 트리거가 들을 차례일 때와 시험 단추를 누른 동안만 엽니다. 소리는 이 컴퓨터 안에서만 알아듣고, 저장하거나 인터넷으로 보내지 않습니다.":"The microphone is open only in show mode when Auto Go or a trigger is due to listen, and while a test is running. Speech is recognized on this computer and is never saved or sent over the internet.","멈추고 그 큐를 다시 스탠바이로 돌렸습니다. 듣기는 꺼졌습니다. T를 누르면 다시 듣습니다.":"Stopped, and that cue is on standby again. Listening is off. Press T to listen again.","<label class=\"w3\" for=\"f-say\">오토큐가 함께 들을 말 (가수, 순서 이름, 다르게 부르는 이름)<input id=\"f-say\" data-k=\"say\" data-t=\"str\" type=\"text\" placeholder=\"예: 정민지, 축가\">":"<label class=\"w3\" for=\"f-say\">Other words Auto Go listens for (artist, role, other names; in Korean)<input id=\"f-say\" data-k=\"say\" data-t=\"str\" type=\"text\" placeholder=\"예: 정민지, 축가\">",">오토큐로 시작하지 않음 (GO로만)</label>":">Never start with Auto Go (GO only)</label>","이름에 한글이 없습니다. 들리는 대로 한글로도 적으면 더 잘 알아듣습니다. 예: 어 싸우전드 이어스":"The name has no Korean letters. Add how it sounds in Korean so it is recognized better, for example 어 싸우전드 이어스.","쉼표로 나누어 적습니다. 비워 두면 큐 이름만으로 알아듣습니다.":"Separate with commas. If left empty, only the cue name is used.","다음 곡 소개로 들었습니다. 말이 멈추면 시작합니다.":"Heard as an introduction. Starts when the talking stops.","소개일 수도 있어 시작하지 않았습니다. GO로 시작합니다.":"Might be an introduction, so it did not start. Use GO.","아직 시작할 말이 아니라고 보았습니다.":"Not an introduction yet.","공연이라면 지금 이 큐를 시작합니다.":"In a show, this cue would start now.","다음 곡 소개를 듣고 시작했습니다. 잘못 시작했으면 Esc를 누르십시오.":"Started after hearing the introduction. If that was wrong, press Esc.","다음 ":"next ","오토큐 쉬는 큐. GO로 시작합니다.":"Auto Go skips this cue. Use GO.","오토큐 듣기 꺼짐. GO로 시작합니다.":"Auto Go listening is off. Use GO.","오토큐 듣는 중: ":"Auto Go listening: ","다음 곡을 소개하고 말을 멈추면 시작합니다. GO도 그대로 됩니다.":"Starts when the next song is introduced and the talking stops. GO still works.","오토큐 시험":"Test Auto Go","이 큐는 오토큐로 시작하지 않습니다.":"This cue is not started by Auto Go.","듣는 중입니다. 이 곡을 소개하고 말을 멈춰 보십시오. 곡은 시작하지 않습니다.":"Listening. Introduce this song and stop talking. Nothing will play.","이 큐가 다음 차례라고 치고 진행자처럼 말해 봅니다. 곡은 시작하지 않습니다.":"Speak like the host, as if this cue were next. Nothing will play.","오토큐를 켰습니다. 공연 모드에서 다음 곡 소개를 듣고 시작합니다.":"Auto Go is on. In show mode it starts the next cue when it is introduced.","오토큐를 껐습니다.":"Auto Go is off.","큐시트":"Cue sheet","지금 큐 목록으로 큐시트를 만들어 A4 PDF로 저장합니다":"Make a cue sheet from this cue list and save it as an A4 PDF","파일 열기":"Open file","A4 PDF로 저장":"Save as A4 PDF","행사":"Event","행사 이름":"Event name","예: 봄 음악회":"e.g. Spring Concert","날짜":"Date","시작 시각":"Start time","장소":"Venue","담당":"Operator","함께 알릴 말":"Notes for everyone","예: 리허설 17:00, 비상 시 배경 음악 1번":"e.g. Rehearsal 17:00, emergency music: cue 1","종이와 내용":"Paper and content","모든 큐":"All cues","순서만":"Running order","A4 방향":"A4 layout","가로":"Landscape","세로":"Portrait","보통":"Normal","크게":"Large","손으로 적을 빈칸":"Blank columns to write in","조명":"Lights","영상":"Video","무대":"Stage","비고":"Notes","예정 시간":"Planned times","곡이 끝난 뒤 여유(초)":"Gap after each track (sec)","멘트나 배경 음악처럼 길이를 알 수 없는 순서입니다. 분:초로 적으면 시각이 맞춰집니다.":"Items with no known length, such as speeches and looping music. Enter min:sec and the times follow.","미리 보기":"Preview","길이를 적을 순서가 없습니다.":"Nothing needs a planned time.","큐시트를 만들지 못했습니다: ":"Could not make the cue sheet: ","PDF를 만들고 있습니다.":"Making the PDF.","다운로드 폴더에 저장했습니다: ":"Saved in Downloads: ","저장하지 못했습니다. 다운로드 폴더에 쓸 수 있는지 확인하십시오.":"Could not save. Check that GoPause can write to your Downloads folder.","파일을 찾지 못했습니다.":"Could not find the file.","시각":"Time","경과":"Elapsed","시작":"Start","음향":"Sound","순서와 내용":"Item","앞 큐와 함께":"With previous","앞 큐가 끝나면":"After previous","멘트를 듣고":"On spoken trigger","구간 ":"Section ","끝":"end","속도 ":"Speed ","모든 소리 정지":"Stop all sound"," 정지":" stop","시작 전 ":"Pre-wait ","들을 멘트: ":"Listens for: ","파일: ":"File: ","약 ":"~","시작 ":"Start ","예상 끝 ":"Est. end ","전체 ":"Total ","음악 ":"Music ","담당 ":"Operator ","만든 때 ":"Made ","예정 시간을 적지 않은 순서 ":"","개는 0초로 셈했습니다.":" item(s) without a planned time were counted as 0 seconds.","이 시각에 시작할 큐":"Cue at that time","첫 큐":"First cue","글꼴에 없는 글자는 □로 나옵니다: ":"Not in the font, shown as □: ","곡마다 다른 소리 크기를 재어 비슷하게 맞춥니다":"Measure each track and even out the loudness","음량 맞춤":"Match volume","곡마다 다른 소리 크기 자동으로 맞추기":"Even out loudness between tracks automatically","맞출 크기":"Match to","작게":"Soft","원본 파일은 바꾸지 않습니다. 켜 두면 나중에 넣는 곡도 저절로 재어 맞춥니다. 전체가 작아지면 스피커나 믹서에서 올립니다.":"Your files are not changed. While this is on, tracks you add later are matched too. If everything sounds quieter, turn up your speakers or mixer.","직접 조절을 모두 0으로":"Set all manual levels to 0","원래 크기와 맞춘 크기":"Original and matched level","자동":"Auto","직접 조절(dB)":"Manual (dB)","들어 보기":"Listen","듣기":"Play","안 함":"Off","음량 맞춤을 켜지 못했습니다.":"Could not start volume matching.","파일이 없습니다.":"File missing.","재는 중입니다.":"Measuring.","45분이 넘어 재지 않습니다. 직접 조절합니다.":"Longer than 45 minutes, not measured. Set it by hand.","소리 크기를 재지 못했습니다. 직접 조절합니다.":"Could not measure this file. Set it by hand.","음량 재는 중 ":"Measuring ","소리 크기를 재고 있습니다. 남은 곡 ":"Measuring loudness. Tracks left: ","직접 조절한 볼륨이 남은 곡: ":"Tracks that still have a manual level: ","곡. 맞춘 크기에 더해집니다.":". It is added on top of the match.","오디오 큐가 없습니다.":"No audio cues.","소리가 거의 없는 파일입니다.":"This file is almost silent.","더 올리면 소리가 찢어져 여기까지 올렸습니다. 다른 곡보다 작음: ":"Raised as far as possible without distortion. Still quieter by ","다른 큐가 나오는 동안에는 들어 볼 수 없습니다.":"You can't preview while another cue is playing.","이 곡은 맞추지 않습니다.":"This track is not matched.","자동 맞춤 ":"Auto match "," (더 올릴 수 없음)":" (at its limit)","직접 ":"Manual ",">맞추지 않음</label></div>":">Don't match</label></div>","높게":"High","낮게":"Low","곡 이름":"Track","맞추기":"Match"}};/*I18N-END*/
 function _t(k){if(LANG==='ko')return k;var v=I18N.en[k];return v==null?k:v}
 function i18nDom(root){
   document.documentElement.lang=LANG;if(LANG==='ko')return;var d=I18N.en;
@@ -1244,7 +1403,7 @@ i18nDom(document.body);
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
-var TYPES={audio:_t('오디오'),fade:_t('페이드'),stop:_t('정지'),wait:_t('대기'),memo:_t('메모'),section:_t('섹션')};
+var TYPES={audio:_t('오디오'),fade:_t('페이드'),stop:_t('정지'),wait:_t('대기'),trigger:_t('트리거'),memo:_t('메모'),section:_t('섹션')};
 var lib=[],events=[],curEv=null,stopFade=1.5,mode='edit',wl=null,analyser=null,cues=[], files=new Map(), sel=null, active=[], ctx=null, master=null, paused=false, masterDb=0, panicAt=0, ridSeq=1, db=null;
 
 /* ---------- 도우미 ---------- */
@@ -1299,6 +1458,7 @@ function blank(type){
   if(type==='fade'){c.target=null;c.level=-60;c.dur=3;c.stopAfter=false}
   if(type==='stop'){c.target='all'}
   if(type==='wait'){c.dur=5}
+  if(type==='trigger'){c.phrase='';c.when='idle';c.sens='normal'}
   if(type==='section'){c.name=_t('새 섹션')}
   return c;
 }
@@ -1312,7 +1472,7 @@ function idbGet(k){return new Promise(function(res){if(!db)return res(undefined)
 function idbSet(k,v){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
 function idbDel(k){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
 var saveT=0;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){idbSet('cues',JSON.parse(JSON.stringify(cues)));idbSet('sel',sel);updateEvBtn()},300)}
+function save(){lvSoon();clearTimeout(saveT);saveT=setTimeout(function(){idbSet('cues',JSON.parse(JSON.stringify(cues)));idbSet('sel',sel);updateEvBtn()},300)}
 
 /* ---------- 오디오 엔진 ---------- */
 /* 출력 장치가 바뀌거나 잠깐 끊겨 소리 엔진이 저절로 멈추면(일시정지가 아닌데) 다시 깨운다 */
@@ -1343,9 +1503,16 @@ function go(){
   ensureCtx();
   if(mode==='perf'&&!wl)wake();
   if(paused){togglePause();return}
+  /* 멘트로 막 시작한 순간 사람도 GO를 누르면 곡이 두 번 넘어가므로 잠깐 막는다(트리거를 쓸 때만) */
+  if(performance.now()-trigAt<TRIG_GUARD){toast(_t('방금 멘트를 듣고 시작했습니다. 다음 큐는 잠시 뒤에 누르십시오.'));return}
   var c=standby();if(!c)return;
+  if(c.type==='trigger'){ /* 트리거 차례의 GO: 멘트를 기다리지 않고 바로 다음 큐로 */
+    var tn=playableAt(cues.indexOf(c)+1);lastFiredId=c.id;
+    if(!tn||tn.type==='trigger'){sel=tn?tn.id:null;renderList();renderInsp();save();scrollSel();return}
+    c=tn;
+  }
   var i=cues.indexOf(c);
-  while(cues[i].cont!=='none'){var nx=playableAt(i+1);if(!nx)break;i=cues.indexOf(nx)}
+  while(cues[i].cont!=='none'){var nx=playableAt(i+1);if(!nx||nx.type==='trigger')break;i=cues.indexOf(nx)} /* 트리거 앞에서는 멈춰 멘트를 기다린다 */
   var nn=playableAt(i+1);sel=nn?nn.id:null;
   fire(c);
   renderList();renderInsp();save();scrollSel();
@@ -1356,7 +1523,7 @@ function fire(c){
   active.push(r);
   if(c.pre>0)r.t=new Tm(c.pre*1000,function(){act(r)});else act(r);
 }
-function fireNext(c){var i=cues.indexOf(c);if(i<0)return;var n=playableAt(i+1);if(n)fire(n)}
+function fireNext(c){var i=cues.indexOf(c);if(i<0)return;var n=playableAt(i+1);if(n&&n.type!=='trigger')fire(n)}
 function act(r){
   var c=r.cue;r.state='run';r.t=null;
   if(c.type==='audio')startAudio(r);
@@ -1380,8 +1547,8 @@ function startAudio(r){
   if(!ctx&&sinkId&&el.setSinkId){try{el.setSinkId(sinkId).catch(function(){})}catch(e){}}
   try{el.playbackRate=rateOf(c)}catch(e){}
   try{if(ctx){var src=ctx.createMediaElementSource(el),g=ctx.createGain(),eg=ctx.createGain();src.connect(eg);eg.connect(g);g.connect(master);r.gain=g;r.envG=eg;
-    eg.gain.value=envGain(c,+c.start||0)}}catch(e){r.gain=null}
-  var tgt=lin(c.vol);
+    if(r.trim==null)r.trim=lin(lvDb(c));eg.gain.value=envGain(c,+c.start||0)*r.trim}}catch(e){r.gain=null}
+  var tgt=lin(c.vol)*(r.gain?1:r.trim==null?(r.trim=lin(lvDb(c))):r.trim);
   if(c.fadeIn>0){setRaw(r,0);setLevel(r,tgt,+c.fadeIn,0)}else setRaw(r,tgt);
   if(c.start>0){try{el.currentTime=+c.start}catch(e){}}
   el.addEventListener('ended',function(){if(r.state!=='run')return;
@@ -1411,6 +1578,10 @@ function togglePause(){
 }
 function panic(){
   var now=performance.now(),hard=paused||(now-panicAt<1500);panicAt=now;
+  if(autoCue&&now-autoAt<15000&&cues.indexOf(autoCue)>=0){ /* 오토큐가 막 시작한 곡을 멈추면 그 큐를 다시 스탠바이로 돌리고 듣기를 끈다 */
+    sel=autoCue.id;lastFiredId=null;autoCue=null;setTrig(false);renderList();renderInsp();save();scrollSel();
+    toast(_t('멈추고 그 큐를 다시 스탠바이로 돌렸습니다. 듣기는 꺼졌습니다. T를 누르면 다시 듣습니다.'));
+  }else if(trigOn&&(trigK==='listen'||(hard&&trigK!=='none'&&trigK!=='skip')))setTrig(false);
   if(paused){paused=false;if(ctx){try{ctx.resume()}catch(e){}}document.body.classList.remove('paused-all');var b=$('#pause');b.setAttribute('aria-pressed','false');b.querySelector('.bl').textContent='PAUSE'}
   active.slice().forEach(function(r){
     if(hard)finish(r,false);
@@ -1431,12 +1602,15 @@ function durOf(c){
   if(c.type==='fade'||c.type==='wait')return +c.dur||0;
   return null;
 }
-function label(c){return (c.num?c.num+' ':'')+c.name}
+/* 이름을 따로 짓지 않은 트리거는 멘트를 이름처럼 보여 준다 */
+function nm(c){if(c.type!=='trigger'||(c.name&&c.name!=='트리거'&&c.name!=='Trigger'))return c.name;var p=phrasesOf(c);return p.length?'「'+p[0]+'」':TYPES.trigger}
+function label(c){return (c.num?c.num+' ':'')+nm(c)}
 function infoOf(c){
   var a=[],t;
-  if(c.type==='audio'){if(!files.has(c.fileId))a.push(_t('파일 없음'));if(c.loop)a.push(_t('반복'));if(c.fadeIn>0)a.push(_t('페이드 인 ')+(+c.fadeIn)+_t('초'));if(c.env&&c.env.length)a.push(_t('볼륨 곡선 ')+c.env.length+_t('점'))}
+  if(c.type==='audio'){if(!files.has(c.fileId))a.push(_t('파일 없음'));if(lvSet.on&&!c.nolv&&lvOf(c)&&lvDb(c))a.push(_t('자동 맞춤 ')+dbSign(lvDb(c)));if(c.loop)a.push(_t('반복'));if(c.fadeIn>0)a.push(_t('페이드 인 ')+(+c.fadeIn)+_t('초'));if(c.env&&c.env.length)a.push(_t('볼륨 곡선 ')+c.env.length+_t('점'))}
   if(c.type==='fade'){t=byId(c.target);a.push((t?label(t):_t('대상 없음'))+(LANG==='en'?' → ':' ')+dbTxt(+c.level)+_t('까지'));if(c.stopAfter)a.push(_t('끝나면 정지'))}
   if(c.type==='stop'){t=byId(c.target);a.push(c.target==='all'?_t('재생 중인 모든 큐'):(t?label(t):_t('대상 없음')))}
+  if(c.type==='trigger'){var tp=phrasesOf(c);a.push(tp.length?_t('멘트 ')+tp.map(function(x){return '「'+x+'」'}).join(' '):_t('멘트 없음'));if(c.when==='now')a.push(_t('곡 중에도 듣기'))}
   if(c.note)a.push(c.note);
   return a.join(', ');
 }
@@ -1451,7 +1625,7 @@ function rowInner(c){
       '<span class="s-sum"><span class="s-len">'+(si.t?fmt(si.t):'')+'</span></span>'}
   var d=durOf(c),ds=d==null?'':fmt(d);
   return '<span class="c-num">'+esc(c.num)+'</span><span class="c-type" data-type="'+c.type+'"><i></i><em>'+TYPES[c.type]+'</em></span>'+
-    '<span class="c-name"><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>'+esc(c.name)+'</span><span class="c-info">'+esc(infoOf(c))+'</span>'+
+    '<span class="c-name"><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>'+esc(nm(c))+'</span><span class="c-info">'+esc(infoOf(c))+'</span>'+
     '<span class="c-pre">'+(c.pre>0?fmt(+c.pre):'')+'</span><span class="c-len" data-s="'+ds+'">'+ds+'</span>'+
     '<span class="c-link">'+(c.cont==='continue'?_t('함께'):c.cont==='follow'?_t('끝나면'):'')+'</span>';
 }
@@ -1460,15 +1634,15 @@ var lastFiredId=null;
 function pastIdx(){var r=active.length?active[active.length-1].cue:byId(lastFiredId);var i=r?cues.indexOf(r):-1;return i<0?0:i}
 /* 섹션은 그 안의 큐가 모두 지났을 때만 지난 것으로(재생 중인 큐가 든 섹션은 흐리게 하지 않음) */
 function isPast(c,pi){var i=cues.indexOf(c);if(c.type!=='section')return i<pi;var e=i+1;while(e<cues.length&&cues[e].type!=='section')e++;return e<=pi&&i<pi}
-function rowClass(c){var sb=standby(),pi=pastIdx();return 'row'+(isPast(c,pi)?' past':'')+(c.type==='section'?' sect':'')+(c.id===sel?' sel':'')+(sb&&sb===c&&c.id!==sel?' stbyrow':'')+(c.type==='audio'&&!files.has(c.fileId)?' missing':'')}
+function rowClass(c){var sb=standby(),pi=pastIdx();return 'row'+(isPast(c,pi)?' past':'')+(c.type==='section'?' sect':'')+(c.id===sel?' sel':'')+(sb&&sb===c&&c.id!==sel?' stbyrow':'')+((c.type==='audio'&&!files.has(c.fileId))||(c.type==='trigger'&&!usable(c).length)?' missing':'')}
 var rowEls={};
 function setNext(){
   var n=standby(),d=n?durOf(n):null;
   $('#nextNum').textContent=n?n.num:'';
-  $('#nextName').textContent=n?n.name:(cues.length?_t('목록 끝. 큐를 눌러 다시 선택하세요'):_t('큐가 없습니다'));
+  $('#nextName').textContent=n?nm(n):(cues.length?_t('목록 끝. 큐를 눌러 다시 선택하세요'):_t('큐가 없습니다'));
   $('#nextSub').textContent=n?[TYPES[n.type],d==null?'':fmt(d),infoOf(n)].filter(Boolean).join('  '):'';
   $('#go').disabled=!n&&!paused;
-  $('#nxtNum').textContent=n?n.num:'';$('#nxtName').textContent=n?n.name:(cues.length?_t('목록 끝'):'');
+  $('#nxtNum').textContent=n?n.num:'';$('#nxtName').textContent=n?nm(n):(cues.length?_t('목록 끝'):'');
 }
 function renderList(){
   setTimeout(queueFit,0);
@@ -1526,6 +1700,7 @@ function renderInsp(){
     var f=files.get(c.fileId);
     h+='<div class="fileline"><span'+(f?'':' class="danger"')+'>'+(f?esc(f.name)+' <span class="none">('+fmtOf(f.name)+')</span>':_t('파일이 연결되지 않았습니다'))+_t('</span><button id="relink" class="btn" type="button">파일 ')+(f?_t('바꾸기'):_t('연결'))+'</button></div>'+
       _t('<label class="w3" for="f-vol"><span>볼륨 <b id="volTxt">')+dbTxt(+c.vol)+'</b></span><input id="f-vol" data-k="vol" data-t="num" type="range" min="-60" max="6" step="1" value="'+(+c.vol)+'"></label>'+
+      (lvSet.on?'<div class="w3 lvrow"><span id="lvLine"></span><label class="chk" for="f-nolv"><input id="f-nolv" data-k="nolv" data-t="bool" type="checkbox"'+(c.nolv?' checked':'')+_t('>맞추지 않음</label></div>'):'')+
       fNum('pre',_t('시작 전 대기(초)'),c.pre)+fNum('fadeIn',_t('페이드 인(초)'),c.fadeIn)+
       '<label class="chk" for="f-loop"><input id="f-loop" data-k="loop" data-t="bool" type="checkbox"'+(c.loop?' checked':'')+_t('>반복</label>')+
       fNum('start',_t('시작 지점(초)'),c.start)+fNum('end',_t('끝 지점(0=끝까지)'),c.end)+fNum('rate',_t('속도(%)'),c.rate||100)+
@@ -1540,13 +1715,16 @@ function renderInsp(){
   if(c.type==='stop')h+=_t('<label class="w2" for="f-target">정지 대상<select id="f-target" data-k="target" data-t="str">')+targetOpts(c,true)+'</select></label>'+fNum('pre',_t('시작 전 대기(초)'),c.pre);
   if(c.type==='wait')h+=fNum('pre',_t('시작 전 대기(초)'),c.pre)+fNum('dur',_t('대기 시간(초)'),c.dur,'w2');
   if(c.type==='memo')h+=fNum('pre',_t('시작 전 대기(초)'),c.pre);
-  h+=_t('<label class="w3" for="f-cont">다음 큐 연결<select id="f-cont" data-k="cont" data-t="str">')+
-    [['none',_t('GO를 눌러야 다음 큐로')],['continue',_t('이 큐와 함께 다음 큐도 시작')],['follow',_t('이 큐가 끝나면 다음 큐 시작')]].map(function(o){return '<option value="'+o[0]+'"'+(c.cont===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-    _t('<label class="w3" for="f-note">메모 (공연 모드 오른쪽 아래에 크게 표시)<textarea id="f-note" data-k="note" data-t="str" rows="3" placeholder="예: 멘트 끝나면 GO, 2절 후 페이드아웃">')+esc(c.note)+'</textarea></label></div>'+
-    _t('<div class="acts"><button class="btn" data-act="play" type="button">이 큐만 재생</button><button class="btn" data-act="up" type="button">위로</button><button class="btn" data-act="down" type="button">아래로</button>')+
+  if(c.type==='trigger')h+=trigForm(c);
+  else if(c.type==='audio'&&autoOn)h+=autoForm(c);
+  if(c.type!=='trigger')h+=_t('<label class="w3" for="f-cont">다음 큐 연결<select id="f-cont" data-k="cont" data-t="str">')+
+    [['none',_t('GO를 눌러야 다음 큐로')],['continue',_t('이 큐와 함께 다음 큐도 시작')],['follow',_t('이 큐가 끝나면 다음 큐 시작')]].map(function(o){return '<option value="'+o[0]+'"'+(c.cont===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
+  h+=_t('<label class="w3" for="f-note">메모 (공연 모드 오른쪽 아래에 크게 표시)<textarea id="f-note" data-k="note" data-t="str" rows="3" placeholder="예: 멘트 끝나면 GO, 2절 후 페이드아웃">')+esc(c.note)+'</textarea></label></div>'+
+    (c.type==='trigger'?_t('<div class="acts"><button class="btn" data-act="up" type="button">위로</button><button class="btn" data-act="down" type="button">아래로</button>'):_t('<div class="acts"><button class="btn" data-act="play" type="button">이 큐만 재생</button><button class="btn" data-act="up" type="button">위로</button><button class="btn" data-act="down" type="button">아래로</button>'))+
     _t('<button class="btn" data-act="dup" type="button">복제</button><button class="btn danger" data-act="del" type="button">삭제</button></div>');
   box.innerHTML=h;
   if(c.type==='audio')setTimeout(renderEnvMini,0);
+  lvInsp();
 }
 function onField(e){
   var el=e.target,k=el.dataset.k;if(!k)return;var c=byId(sel);if(!c)return;
@@ -1555,7 +1733,11 @@ function onField(e){
   c[k]=v;
   if(k==='vol'||k==='level'){var t=$('#volTxt');if(t)t.textContent=dbTxt(v)}
   if(k==='rate')runsOf(c.id).forEach(function(r){try{r.el.playbackRate=rateOf(c)}catch(e){}});
+  if(k==='nolv'){lvLive();lvInsp()}
+  if((k==='start'||k==='end')&&lvSet.on)lvInsp();
   if(k==='vol')runsOf(c.id).forEach(function(r){setLevel(r,lin(v),0.05)});
+  if(c.type==='trigger')trigHint(c);
+  if(c.type==='audio'&&(k==='say'||k==='name'))autoHint(c);
   updateRows();save();
 }
 
@@ -1608,7 +1790,7 @@ function renderMemo(cr){
   if(sc&&sc!==pc)blocks.push(['stby',_t('스탠바이'),sc]);
   if(pc&&pc.note)blocks.push(['play',_t('재생 중'),pc]);
   var hasNote=blocks.some(function(b){return !!b[2].note});
-  var key=blocks.map(function(b){return b[0]+b[2].id+b[2].num+b[2].name+b[2].note}).join('|');
+  var key=blocks.map(function(b){return b[0]+b[2].id+b[2].num+nm(b[2])+b[2].note}).join('|');
   if(key===memoKey)return;memoKey=key;
   document.body.classList.toggle('nomemo',!hasNote);
   document.body.classList.toggle('noblock',!blocks.length);
@@ -1641,7 +1823,7 @@ function fitMemo(){
 window.addEventListener('resize',function(){fitMemo()});
 function tick(){
   var now=performance.now();
-  if(ctx)active.forEach(function(r){if(r.envG&&r.el&&r.state!=='done'){var v=envGain(r.cue,r.el.currentTime);if(Math.abs(r.envG.gain.value-v)>0.0005)r.envG.gain.setTargetAtTime(v,ctx.currentTime,0.025)}});
+  if(ctx)active.forEach(function(r){if(r.envG&&r.el&&r.state!=='done'){var v=envGain(r.cue,r.el.currentTime)*(r.trim==null?1:r.trim);if(Math.abs(r.envG.gain.value-v)>0.0005)r.envG.gain.setTargetAtTime(v,ctx.currentTime,0.025)}});
   active.slice().forEach(function(r){
     if(!r.el||r.state==='done')return;
     if(r.vf){var k=Math.min(1,(now-r.vf.t0)/r.vf.dur);try{r.el.volume=Math.max(0,Math.min(1,r.vf.from+(r.vf.to-r.vf.from)*k))}catch(e){}if(k>=1)r.vf=null}
@@ -1651,6 +1833,7 @@ function tick(){
     }
   });
   renderActive();
+  trigTick();
   drawCurveBars();
   var pk=0;
   if(analyser&&active.length&&!paused){
@@ -1790,7 +1973,7 @@ function libRegister(list){
 function libAddCue(id){var e=libOf(id);if(!e)return;var c=cueFromLib(e);insert(c);sel=c.id;renderList();renderInsp();save();scrollSel();toast(_t('큐로 추가했습니다: ')+c.name)}
 function libDel(id){
   active.slice().forEach(function(r){if(r.cue.fileId===id)finish(r,false)});
-  var f=files.get(id);if(f&&f.blob)URL.revokeObjectURL(f.url);files.delete(id);idbDel('f:'+id);
+  var f=files.get(id);if(f&&f.blob)URL.revokeObjectURL(f.url);files.delete(id);idbDel('f:'+id);idbDel('ld:'+id);delete lvData[id];
   var de=libOf(id);if(nativeLib&&de&&de.disk)api('/api/lib/trash?name='+encodeURIComponent(de.disk),'').catch(function(){});
   lib=lib.filter(function(e){return e.id!==id});saveLib();renderList();renderInsp();renderDrawer();
 }
@@ -1803,7 +1986,7 @@ function evSave(name){
   name=(name||'').trim();if(!name){toast(_t('이벤트 이름을 입력하세요.'));return}
   var e=null;for(var i=0;i<events.length;i++)if(events[i].name===name)e=events[i];
   if(!e){e={id:'e'+uid(),name:name};events.push(e)}
-  e.cues=JSON.parse(JSON.stringify(cues));e.savedAt=Date.now();curEv={id:e.id,name:e.name};
+  e.cues=JSON.parse(JSON.stringify(cues));if(sheet)e.sheet=JSON.parse(JSON.stringify(sheet));e.lv={on:lvSet.on,target:lvSet.target};e.savedAt=Date.now();curEv={id:e.id,name:e.name};
   saveEvents();renderDrawer();updateEvBtn();toast(_t('저장했습니다: ')+name);
 }
 function evLoad(id){
@@ -1811,6 +1994,8 @@ function evLoad(id){
   active.slice().forEach(function(r){finish(r,false)});
   cues=JSON.parse(JSON.stringify(e.cues));
   cues.forEach(function(c){if(c.fileId&&c.fileId.indexOf('demo:')===0)loadDemoFile(c.fileId)});
+  sheet=e.sheet?Object.assign(shBlank(),JSON.parse(JSON.stringify(e.sheet))):null;idbSet('sheet',sheet);
+  lvSet=e.lv?{on:!!e.lv.on,target:+e.lv.target||-18}:{on:false,target:lvSet.target};lvSave();lvPaint();
   curEv={id:e.id,name:e.name};sel=cues[0]?cues[0].id:null;$('#evName').value=e.name;
   renderList();renderInsp();save();saveEvents();renderDrawer();updateEvBtn();toast(_t('불러왔습니다: ')+e.name);
 }
@@ -1844,7 +2029,7 @@ function confirmBtn(b,txt,fn){
 }
 function act2(a,btn){
   var c=byId(sel);if(!c)return;var i=cues.indexOf(c);
-  if(a==='play'){if(c.type==='section')return;ensureCtx();if(paused)togglePause();fire(c);return}
+  if(a==='play'){if(c.type==='section'||c.type==='trigger')return;ensureCtx();if(paused)togglePause();fire(c);return}
   if(a==='up'&&i>0){cues.splice(i,1);cues.splice(i-1,0,c)}
   else if(a==='down'&&i<cues.length-1){cues.splice(i,1);cues.splice(i+1,0,c)}
   else if(a==='dup'){var n=JSON.parse(JSON.stringify(c));n.id=uid();n.num=nextNum();cues.splice(i+1,0,n);sel=n.id;renderInsp()}
@@ -1857,7 +2042,7 @@ function act2(a,btn){
 function wipe(demo){
   active.slice().forEach(function(r){finish(r,false)});
   cues=demo?demoCues():[];if(demo)Object.keys(DEMO).forEach(loadDemoFile);
-  sel=cues[0]?cues[0].id:null;curEv=null;saveEvents();renderList();renderInsp();save();updateEvBtn();
+  sel=cues[0]?cues[0].id:null;curEv=null;sheet=null;idbSet('sheet',null);saveEvents();renderList();renderInsp();save();updateEvBtn();
 }
 function showTab(t){$('#side').dataset.tab=t;$('#tabInsp').setAttribute('aria-selected',t==='insp');$('#tabActive').setAttribute('aria-selected',t==='active')}
 function moveSel(d){var i=cues.indexOf(byId(sel));if(i<0)i=d>0?-1:cues.length;var j=i+d;
@@ -2073,8 +2258,196 @@ function applySink(quiet){
 }
 $('#outDev').addEventListener('change',function(e){sinkId=e.target.value;idbSet('sinkId',sinkId);ensureCtx();applySink(false)});
 $('#outDev').addEventListener('focus',function(){fillOutputs()});
-if(sinkOK&&navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){fillOutputs()});
+if(sinkOK&&navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){fillOutputs();micRetry()});
 if(!sinkOK)document.body.classList.add('nosink');
+/* ---------- 트리거: 정해 둔 멘트가 들리면 다음 큐를 시작한다 ----------
+   듣는 때: 공연 모드 + 스탠바이가 트리거 + 듣기 켜짐 + (기본값) 재생 중인 곡이 없을 때. 그 밖에는 소리를 버린다.
+   알아듣기는 trigger/worker.js 가 이 컴퓨터 안에서 한다. 무엇이 잘못돼도 GO는 그대로 된다. */
+var TRIG_THR={loose:0.68,normal:0.75,strict:0.85};
+var TRIG_GUARD=1500,trigAt=-1e9; /* 멘트로 시작한 직후 GO를 막는 시간(ms) */
+var trigOn=true,trigK='none',trigC=null,trigW=null,trigReady=false,trigErr='',trigSeq=0,trigJob=null,trigTest=false,testT=0,testAt=-1e9,testMsg='',trigTxt='',trigPk=0,trigUI='';
+var micId='',mic=null,micErr='',micT=0,micBusy=false,micIdle=0,micSound=0,micNote='';
+function phrasesOf(c){return String(c.phrase||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function sylOf(p){return (p.match(/[\uac00-\ud7a3\d]/g)||[]).length}
+/* 한글로 두 글자 이상이라야 들을 수 있다 */
+function usable(c){return phrasesOf(c).filter(function(p){return sylOf(p)>=2})}
+function trigOpts(k,v,list){return '<select id="f-'+k+'" data-k="'+k+'" data-t="str">'+list.map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'}
+function trigForm(c){
+  setTimeout(function(){trigHint(c)},0);
+  return _t('<label class="w3" for="f-phrase">들을 멘트 (한 줄에 하나, 그중 하나만 들려도 시작)<textarea id="f-phrase" data-k="phrase" data-t="str" rows="3" placeholder="예: 다음 곡은 봄날입니다">')+esc(c.phrase||'')+'</textarea></label><p class="thint" id="trigHint"></p>'+
+    _t('<label class="w3" for="f-when">듣기 시작')+trigOpts('when',c.when||'idle',[['idle',_t('재생 중인 곡이 끝나면 (권장)')],['now',_t('차례가 오면 바로 (곡이 나오는 중에도)')]])+
+    _t('<label class="w3" for="f-sens">알아듣는 정도')+trigOpts('sens',c.sens||'normal',[['strict',_t('까다롭게 (거의 똑같이 말해야 시작)')],['normal',_t('보통 (권장)')],['loose',_t('너그럽게 (조금 달라도 시작, 잘못 시작할 수 있음)')]])+
+    '<div class="ttest" id="ttest"><div class="thead"><button id="trigTestBtn" class="btn" type="button"></button><span class="tlv"><i id="testLv"></i></span></div><p id="testTxt"></p></div>';
+}
+function trigHint(c){
+  var h=$('#trigHint');if(!h)return;var ps=phrasesOf(c),bad=ps.filter(function(p){return sylOf(p)<2}),short=ps.filter(function(p){var n=sylOf(p);return n>=2&&n<5}),t='',w=false;
+  if(!ps.length)t=_t('실제로 할 말 그대로 한글로 적습니다. 다섯 글자가 넘고, 공연 중에 다른 때는 하지 않을 말이 좋습니다.');
+  else if(bad.length){w=true;t=_t('한글로 두 글자 이상 적어야 들을 수 있습니다. 영어 말은 소리 나는 대로 적습니다: ')+'「'+bad[0]+'」'}
+  else if(short.length){w=true;t=_t('짧은 말은 놓치거나 비슷한 말에 잘못 시작하기 쉽습니다. 다섯 글자 이상을 권합니다: ')+'「'+short[0]+'」'}
+  else t=_t('공연 모드에서 이 큐가 스탠바이가 되면 듣고, 멘트가 들리면 다음 큐를 시작합니다. GO를 누르면 기다리지 않고 바로 시작합니다.');
+  h.textContent=t;h.classList.toggle('warn',w);
+}
+function setTrig(on){trigOn=!!on;if(!on&&trigJob&&!trigJob.test)trigStop();toast(on?_t('멘트 듣기를 켰습니다.'):_t('멘트 듣기를 껐습니다. GO로 시작합니다.'));trigUI=''}
+function trigKey(){if(autoOn||cues.some(function(c){return c.type==='trigger'}))setTrig(!trigOn)}
+/* 화면을 한 번이라도 누른 뒤라야 브라우저가 소리를 낼 수 있다. 그 전에 곡이 막히는 일을 피한다 */
+function touched(){return !navigator.userActivation||navigator.userActivation.hasBeenActive}
+function trigState(){
+  var c=standby();trigC=c;
+  trigA=null;
+  if(!c)return 'none';
+  if(c.type!=='trigger'){
+    if(!autoOn)return 'none';
+    if(mode!=='perf')return 'edit';
+    trigA=autoOf(c);if(!trigA)return 'skip';
+  }else{
+    if(!usable(c).length)return 'empty';
+    if(!playableAt(cues.indexOf(c)+1))return 'last';
+    if(mode!=='perf')return 'edit';
+  }
+  if(!trigOn)return 'off';
+  if(!touched())return 'tap';
+  if(trigErr)return 'err';
+  if(micErr)return 'mic';
+  if(!trigReady||!mic)return 'load';
+  if(paused)return 'paused';
+  if(trigA?active.some(busyRun):c.when!=='now'&&active.some(function(r){return r.cue.type==='audio'}))return 'wait';
+  return 'listen';
+}
+/* ---------- 오토큐: 진행자가 다음 곡을 소개하고 말을 멈추면 시작한다 ----------
+   받아쓴 말과 큐 목록을 trigger/ 의 문맥 AI가 견주어 판단한다. 같은 낱말이 나왔다고 시작하지 않는다. */
+var autoOn=false,autoSens='normal',trigA=null,autoAt=-1e9,autoCue=null,autoV=null;
+/* 반복으로 틀어 둔 곡은 배경 음악으로 보고, 나오는 중에도 듣는다 */
+function busyRun(r){return r.cue.type==='wait'||(r.cue.type==='audio'&&!(r.cue.loop&&r.state==='run'))}
+function autoName(c){return {name:c.name||'',say:c.say||''}}
+/* 스탠바이 큐와 거기에 이어진 큐 가운데 첫 오디오. 없거나 「오토큐로 시작하지 않음」이면 null */
+function autoOf(c){
+  if(c.noauto)return null;var i=cues.indexOf(c),x=c;
+  while(x&&x.type!=='audio'){if(x.cont==='none'||x.type==='trigger')return null;x=playableAt(i+1);i=cues.indexOf(x)}
+  if(!x)return null;
+  var L=cues.filter(function(q){return q.type==='audio'});return {cues:L.map(autoName),next:L.indexOf(x),cue:x}}
+function autoKeyOf(a){return 'auto|'+a.next+'|'+autoSens+'|'+JSON.stringify(a.cues)}
+function setAuto(on){autoOn=!!on;idbSet('autoOn',autoOn);$('#autoBtn').setAttribute('aria-pressed',autoOn);$('#setAuto').checked=autoOn;if(autoOn)trigOn=true;else if(trigTest)setTest(false);trigUI='';if(mode==='edit')renderInsp()}
+function autoForm(c){
+  setTimeout(function(){autoHint(c)},0);
+  return _t('<label class="w3" for="f-say">오토큐가 함께 들을 말 (가수, 순서 이름, 다르게 부르는 이름)<input id="f-say" data-k="say" data-t="str" type="text" placeholder="예: 정민지, 축가">').replace('type="text"','type="text" value="'+esc(c.say||'')+'"')+'</label><p class="thint" id="autoHint"></p>'+
+    '<label class="chk w3" for="f-noauto"><input id="f-noauto" data-k="noauto" data-t="bool" type="checkbox"'+(c.noauto?' checked':'')+_t('>오토큐로 시작하지 않음 (GO로만)</label>')+
+    '<div class="ttest" id="ttest"><div class="thead"><button id="trigTestBtn" class="btn" type="button"></button><span class="tlv"><i id="testLv"></i></span></div><p id="testTxt"></p></div>'}
+function autoHint(c){var h=$('#autoHint');if(!h)return;var w=!/[\uac00-\ud7a3]/.test((c.name||'')+(c.say||''));
+  h.textContent=w?_t('이름에 한글이 없습니다. 들리는 대로 한글로도 적으면 더 잘 알아듣습니다. 예: 어 싸우전드 이어스'):_t('쉼표로 나누어 적습니다. 비워 두면 큐 이름만으로 알아듣습니다.');h.classList.toggle('warn',w)}
+function autoVerdict(v){return !v||!v.judged?'':v.hot?_t('다음 곡 소개로 들었습니다. 말이 멈추면 시작합니다.'):v.maybe?_t('소개일 수도 있어 시작하지 않았습니다. GO로 시작합니다.'):_t('아직 시작할 말이 아니라고 보았습니다.')}
+function trigLoad(){
+  if(trigW||trigErr)return;
+  try{trigW=new Worker('trigger/worker.js')}catch(e){trigErr=String(e.message||e);return}
+  trigW.onerror=function(e){trigFail(e.message||'worker')};
+  trigW.onmessage=function(e){var m=e.data;
+    if(m.t==='ready'){trigReady=true}
+    else if(m.t==='err')trigFail(m.msg);
+    else if(m.t==='late')toast(_t('컴퓨터가 바빠 멘트 듣기가 밀렸습니다. 다른 프로그램을 닫아 주십시오.'));
+    else if(trigJob&&m.id===trigJob.id){if(m.t==='heard'&&trigJob.auto){autoV=m;trigTxt=m.text;if(trigJob.test&&m.text&&performance.now()-testAt>2500)testMsg=_t('들은 말: ')+m.text+(m.judged?' / '+autoVerdict(m):'')}else if(m.t==='heard'){trigTxt=m.text;if(trigJob.test&&m.text&&performance.now()-testAt>2500)testMsg=_t('들은 말: ')+m.text+_t(' / 비슷한 정도 ')+Math.round(m.score*100)+'%'}else if(m.t==='hit')trigHit(m)}
+  };
+  trigW.postMessage({t:'load'});if(autoOn)trigW.postMessage({t:'loadctx'});
+}
+function trigFail(msg){trigErr=msg||'error';trigReady=false;trigJob=null;trigTest=false;try{trigW.terminate()}catch(e){}trigW=null;micClose();trigUI=''}
+function trigStart(c,test){
+  trigStop();trigTxt='';trigJob={id:++trigSeq,cue:c,test:!!test,key:trigKeyOf(c)};micSound=performance.now();
+  trigW.postMessage({t:'start',id:trigJob.id,phrases:usable(c),thr:TRIG_THR[c.sens]||TRIG_THR.normal,once:!test});
+}
+function autoStart(a,test){
+  trigStop();trigTxt='';autoV=null;trigJob={id:++trigSeq,cue:trigC,test:!!test,auto:true,key:autoKeyOf(a)};micSound=performance.now();
+  trigW.postMessage({t:'auto',id:trigJob.id,cues:a.cues,next:a.next,sens:autoSens,once:!test});
+}
+function trigKeyOf(c){return c.id+'|'+c.phrase+'|'+c.sens}
+function trigStop(){if(trigJob){trigJob=null;trigTxt='';if(trigW)trigW.postMessage({t:'stop'})}}
+function trigHit(m){
+  var j=trigJob;
+  if(j.auto&&j.test){testAt=performance.now();testMsg=_t('들은 말: ')+m.text+' / '+_t('공연이라면 지금 이 큐를 시작합니다.');var tb=$('#ttest');if(tb){tb.classList.add('hit');setTimeout(function(){tb.classList.remove('hit')},1500)}return}
+  if(j.test){testAt=performance.now();testMsg=_t('알아들었습니다: ')+'「'+m.phrase+'」'+_t(' / 비슷한 정도 ')+Math.round(m.score*100)+'%';var b=$('#ttest');if(b){b.classList.add('hit');setTimeout(function(){b.classList.remove('hit')},1500)}return}
+  trigJob=null;
+  /* 듣는 사이에 GO, STOP, 끄기, 큐 이동이 있었으면 늦게 온 결과는 버린다 */
+  if(trigState()!=='listen'||trigC!==j.cue)return;
+  if(j.auto){var sc=j.cue;go();trigAt=autoAt=performance.now();autoCue=sc;toast(_t('다음 곡 소개를 듣고 시작했습니다. 잘못 시작했으면 Esc를 누르십시오.'));return}
+  go();trigAt=performance.now();
+  toast(_t('멘트를 듣고 시작했습니다: ')+'「'+m.phrase+'」');
+}
+/* 마이크: 필요할 때만 열고, 필요 없어지면 바로 닫는다 */
+function micOpen(ec){
+  if(micBusy||mic&&mic.ec===ec)return;
+  if(mic)micClose();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.AudioWorkletNode){micErr='none';return}
+  micBusy=true;
+  function ask(id){return navigator.mediaDevices.getUserMedia({audio:Object.assign({echoCancellation:ec,noiseSuppression:false,autoGainControl:true},id?{deviceId:{exact:id}}:{})})}
+  var a=null,st=null;
+  ask(micId).catch(function(e){if(!micId||e.name==='NotAllowedError')throw e;micNote=_t('고른 마이크가 없어 기본 마이크로 듣습니다. ');return ask('')}).then(function(s){
+    st=s;a=new AudioContext({sampleRate:16000});return a.audioWorklet.addModule('trigger/mic.js')}).then(function(){
+    var src=a.createMediaStreamSource(st),nd=new AudioWorkletNode(a,'gp-mic',{numberOfOutputs:1}),z=a.createGain(),ch=new MessageChannel();
+    z.gain.value=0;src.connect(nd);nd.connect(z);z.connect(a.destination);
+    nd.port.onmessage=function(e){trigPk=e.data;if(e.data>0.0005)micSound=performance.now()};
+    nd.port.postMessage({port:ch.port1},[ch.port1]);trigW.postMessage({t:'port',port:ch.port2},[ch.port2]);
+    st.getTracks()[0].addEventListener('ended',function(){if(mic&&mic.st===st){micClose();micErr='NotFoundError';micT=performance.now()}});
+    mic={a:a,st:st,ec:ec};micBusy=false;micErr='';micSound=performance.now();return a.resume();
+  }).catch(function(e){micBusy=false;micErr=(e&&e.name)||'error';micT=performance.now();mic=null;if(st)st.getTracks().forEach(function(t){t.stop()});if(a)a.close().catch(function(){})});
+}
+function micClose(){if(!mic)return;var m=mic;mic=null;trigPk=0;micNote='';m.st.getTracks().forEach(function(t){t.stop()});m.a.close().catch(function(){})}
+function micRetry(){micErr='';micT=0}
+function setTest(on){clearTimeout(testT);trigTest=!!on;testMsg='';if(!on){if(trigJob&&trigJob.test)trigStop();return}
+  trigErr='';micErr='';testT=setTimeout(function(){setTest(false)},120000)}
+function trigTick(){
+  var k=trigState(),now=performance.now(),c=trigC,has=autoOn||cues.some(function(x){return x.type==='trigger'});
+  if(mode==='perf'&&has&&trigOn)trigLoad(); /* 공연 모드에 들어오면 미리 준비해 둔다 */
+  /* 멘트 시험: 편집 모드에서 이 큐를 고르고 있는 동안만 */
+  var ts=byId(sel);if(trigTest&&(mode!=='edit'||!ts||!(ts.type==='trigger'||autoOn&&ts.type==='audio')||active.length))setTest(false);
+  if(trigTest)trigLoad();
+  if(micErr&&now-micT>5000)micErr=''; /* 5초마다 다시 열어 본다 */
+  var need=trigTest||k==='load'||k==='wait'||k==='listen'||k==='paused';
+  if(need&&trigReady&&!micErr){micIdle=0;micOpen(!trigTest&&!!c&&(trigA?active.some(function(r){return r.cue.type==='audio'&&r.cue.loop}):c.when==='now'))}
+  else if(mic&&!need){if(!micIdle)micIdle=now;else if(now-micIdle>1000){micIdle=0;micClose()}}
+  if(trigTest&&ts.type==='audio'){var ta=mic&&trigReady&&autoOf(ts);if(ta){if(!trigJob||trigJob.key!==autoKeyOf(ta)||!trigJob.test)autoStart(ta,true)}else trigStop()}
+  else if(trigTest){if(mic&&trigReady&&usable(ts).length){if(!trigJob||trigJob.key!==trigKeyOf(ts)||!trigJob.test)trigStart(ts,true)}else trigStop()}
+  else if(k==='listen'&&trigA){ensureCtx();if(!trigJob||trigJob.test||trigJob.key!==autoKeyOf(trigA))autoStart(trigA)}
+  else if(k==='listen'){ensureCtx();if(!trigJob||trigJob.test||trigJob.key!==trigKeyOf(c))trigStart(c)}
+  else trigStop();
+  trigK=k;trigPaint(k,c,now,ts);
+}
+function micMsg(){return micErr==='NotAllowedError'?_t('마이크를 쓸 수 없습니다. 컴퓨터 설정의 마이크 권한을 켜 주십시오.'):micErr==='NotFoundError'?_t('마이크가 연결되어 있지 않습니다.'):_t('마이크를 열지 못했습니다. 다른 프로그램이 쓰고 있는지 확인해 주십시오.')}
+function trigPaint(k,c,now,ts){
+  if(k==='edit')k='none'; /* 편집 모드에서는 큐 속성의 안내와 「멘트 시험」을 쓴다 */
+  var el=$('#trig'),quiet=(k==='listen'||trigTest)&&mic&&now-micSound>4000,t='',s='',bad=false,hot=0;
+  if(k!=='none'){
+    var ps=trigA?_t('다음 ')+'「'+(trigA.cue.name||'')+'」':usable(c).map(function(p){return '「'+p+'」'}).join(' ');
+    if(k==='empty'){t=_t('들을 멘트가 없습니다. GO로 시작합니다.');bad=true}
+    else if(k==='last'){t=_t('트리거 다음에 시작할 큐가 없습니다.');bad=true}
+    else if(k==='skip'){t=_t('오토큐 쉬는 큐. GO로 시작합니다.')}
+    else if(k==='off'){t=trigA?_t('오토큐 듣기 꺼짐. GO로 시작합니다.'):_t('멘트 듣기 꺼짐. GO로 시작합니다.');s=ps}
+    else if(k==='tap'){t=_t('화면을 한 번 누르면 듣기를 시작합니다.');s=ps}
+    else if(k==='err'){t=_t('멘트 알아듣기를 켜지 못했습니다. GO로 시작합니다.');s=trigErr;bad=true}
+    else if(k==='mic'){t=micMsg()+' '+_t('GO로 시작합니다.');bad=true}
+    else if(k==='load'){t=_t('듣기 준비 중');s=ps}
+    else if(k==='paused'){t=_t('일시정지 중에는 듣지 않습니다.');s=ps}
+    else if(k==='wait'){t=_t('지금 곡이 끝나면 듣기 시작');s=ps}
+    else if(trigA){hot=autoV&&autoV.judged?(autoV.hot?1:autoV.maybe?2:0):0;t=_t('오토큐 듣는 중: ')+ps;
+      s=micNote+(quiet?_t('마이크에서 소리가 들어오지 않습니다. 마이크와 연결을 확인해 주십시오.'):hot?autoVerdict(autoV)+' '+_t('들은 말: ')+trigTxt:trigTxt?_t('들은 말: ')+trigTxt:_t('다음 곡을 소개하고 말을 멈추면 시작합니다. GO도 그대로 됩니다.'));bad=quiet}
+    else{t=_t('듣는 중 ')+ps;s=micNote+(quiet?_t('마이크에서 소리가 들어오지 않습니다. 마이크와 연결을 확인해 주십시오.'):trigTxt?_t('들은 말: ')+trigTxt:_t('GO를 누르면 바로 시작합니다.'));bad=quiet}
+  }
+  var key=[k,t,s,bad,trigOn,hot].join('\u0001');
+  if(key!==trigUI){trigUI=key;var was=el.hidden;el.hidden=k==='none';el.dataset.k=k;el.dataset.bad=bad?1:0;el.dataset.hot=hot;$('#trigState').textContent=t;$('#trigHeard').textContent=s;
+    var b=$('#trigBtn');b.textContent=trigOn?_t('듣기 끄기 (T)'):_t('듣기 켜기 (T)');b.hidden=k==='empty'||k==='last'||k==='skip';if(was!==el.hidden){queueFit();setTimeout(fitMemo,0)}}
+  var lv=mic?Math.max(0,Math.min(100,(20*Math.log10(trigPk+1e-6)+60)/60*100))+'%':'0%';$('#trigLv').style.width=lv;
+  var tb=$('#trigTestBtn');if(tb){$('#testLv').style.width=trigTest?lv:'0%';var au=!!ts&&ts.type==='audio';tb.textContent=trigTest?_t('시험 끝내기'):au?_t('오토큐 시험'):_t('멘트 시험');tb.setAttribute('aria-pressed',trigTest);
+    var tt=trigTest?(trigErr?_t('멘트 알아듣기를 켜지 못했습니다: ')+trigErr:micErr?micMsg():au&&!autoOf(ts)?_t('이 큐는 오토큐로 시작하지 않습니다.'):!au&&(!ts||!usable(ts).length)?_t('먼저 들을 멘트를 적습니다.'):!trigReady||!mic?_t('듣기 준비 중'):quiet?_t('마이크에서 소리가 들어오지 않습니다. 마이크와 연결을 확인해 주십시오.'):testMsg||(au?_t('듣는 중입니다. 이 곡을 소개하고 말을 멈춰 보십시오. 곡은 시작하지 않습니다.'):_t('듣는 중입니다. 멘트를 말해 보십시오. 곡은 시작하지 않습니다.'))):au?_t('이 큐가 다음 차례라고 치고 진행자처럼 말해 봅니다. 곡은 시작하지 않습니다.'):_t('마이크로 멘트를 말해 보며 잘 알아듣는지 확인합니다. 곡은 시작하지 않습니다.');
+    if($('#testTxt').textContent!==tt)$('#testTxt').textContent=tt}
+}
+$('#autoBtn').addEventListener('click',function(){setAuto(!autoOn);toast(autoOn?_t('오토큐를 켰습니다. 공연 모드에서 다음 곡 소개를 듣고 시작합니다.'):_t('오토큐를 껐습니다.'))});
+$('#setAuto').addEventListener('change',function(e){setAuto(e.target.checked)});
+$('#setSens').addEventListener('change',function(e){autoSens=e.target.value;idbSet('autoSens',autoSens)});
+$('#trigBtn').addEventListener('click',function(){setTrig(!trigOn)});
+function fillMics(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+  navigator.mediaDevices.enumerateDevices().then(function(ds){var h=_t('<option value="">시스템 기본 마이크</option>'),f=false;
+    ds.filter(function(d){return d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications'}).forEach(function(d,i){if(d.deviceId===micId)f=true;h+='<option value="'+esc(d.deviceId)+'">'+esc(d.label||(_t('마이크 ')+(i+1)))+'</option>'});
+    if(micId&&!f)h+='<option value="'+esc(micId)+_t('">(연결 안 됨) 마지막으로 고른 장치</option>');
+    $('#setMic').innerHTML=h;$('#setMic').value=micId}).catch(function(){});
+}
+$('#setMic').addEventListener('change',function(e){micId=e.target.value;idbSet('micId',micId);micClose();micRetry()});
 /* ---------- 드래그 순서 변경 ---------- */
 var reorder=false,drag=null,dragJustEnded=false,scrollT=0;
 function setReorder(on){reorder=on;document.body.classList.toggle('reorder',on);$('#reorderBtn').setAttribute('aria-pressed',on);
@@ -2167,10 +2540,10 @@ $('#modeEdit').addEventListener('click',function(){setMode('edit')});
 $('#stopFade').addEventListener('input',function(e){stopFade=Math.max(0,parseFloat(e.target.value)||0);idbSet('stopFade',stopFade)});
 /* ---------- 설정 창 ---------- */
 function openSettings(){
-  $('#setFade').value=stopFade;$('#setDim').checked=dimPast;$('#setFit').checked=fitText;
+  $('#setFade').value=stopFade;$('#setDim').checked=dimPast;$('#setFit').checked=fitText;$('#setAuto').checked=autoOn;$('#setSens').value=autoSens;
   var bs=document.querySelectorAll('#setModal [data-lang]');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].dataset.lang===LANG);
   var vt=document.querySelector('.status .vtag');$('#setVer').textContent=vt?vt.textContent.replace(/^\s*GoPause\s*/,''):'';
-  $('#setStore').textContent=$('#storeMsg').textContent;
+  $('#setStore').textContent=$('#storeMsg').textContent;fillMics();
   $('#setModal').hidden=false;$('#setClose').focus();
 }
 function closeSettings(){$('#setModal').hidden=true}
@@ -2208,10 +2581,142 @@ $('#insp').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.id==='relink'){$('#fileRelink').click();return}
   if(b.id==='envOpen'){openEnv();return}
+  if(b.id==='trigTestBtn'){setTest(!trigTest);return}
   if(b.dataset.act)act2(b.dataset.act,b);
 });
 $('#active').addEventListener('click',function(e){var b=e.target.closest('.x');if(!b)return;var id=+b.dataset.rid;
   active.slice().forEach(function(r){if(r.rid===id)softStop(r,0.3)})});
+
+var lvT=0;function lvSoon(){clearTimeout(lvT);lvT=setTimeout(lvScan,400)}
+/* ---------- 음량 맞춤: 곡마다 소리 크기를 재어 두고, 틀 때 그만큼 올리거나 내린다. 원본 파일은 그대로 둔다 ---------- */
+var lvSet={on:false,target:-18},lvM=null,lvW=null,lvData={},lvQ=[],lvBusy=null,lvRow={},lvTest=null;
+var LV_MAX=2700;
+function lvMod(){return lvM?Promise.resolve(lvM):import('/loud/loud.js').then(function(m){return lvM=m})}
+function lvNear(e){return lvData[e]&&!lvData[e].err}
+/* 이 큐를 얼마나 올리고 내릴지. 아직 재지 못했으면 null */
+function lvOf(c){
+  if(!lvM||c.type!=='audio'||!lvNear(c.fileId))return null;var k=lvData[c.fileId],key=(+c.start||0)+'|'+(+c.end||0)+'|'+lvSet.target;
+  if(!k.memo)k.memo={};if(!k.memo[key]){var r=lvM.range(k,+c.start||0,+c.end||0),m=lvM.match(r,lvSet.target);k.memo[key]={lufs:r.lufs,peak:r.peak,db:m.db,short:m.short,silent:m.silent}}
+  return k.memo[key]}
+function lvDb(c){if(!lvSet.on||c.nolv)return 0;var m=lvOf(c);return m?m.db:0}
+function dbSign(d){return (d>0?'+':d<0?'\u2212':'')+Math.abs(d).toFixed(1)+' dB'}
+function lvSave(){idbSet('lvSet',lvSet)}
+/* 켜 두었거나 창을 열었을 때 재지 않은 곡을 하나씩 잰다 */
+function lvScan(){
+  if(!lvSet.on&&$('#lvModal').hidden)return;
+  lvMod().then(function(){cues.forEach(function(c){if(c.type==='audio'&&files.has(c.fileId)&&!lvData[c.fileId]&&lvBusy!==c.fileId&&lvQ.indexOf(c.fileId)<0)lvQ.push(c.fileId)});lvNext()}).catch(function(){$('#lvMsg').textContent=_t('음량 맞춤을 켜지 못했습니다.')})}
+function lvNext(){
+  if(lvBusy||!lvQ.length){lvPaint();return}
+  var id=lvBusy=lvQ.shift(),f=files.get(id),e=libOf(id),size=e?e.size:0;
+  function done(d){lvData[id]=d;lvBusy=null;lvPaint();updateRows();if(byId(sel)&&byId(sel).fileId===id)lvInsp();setTimeout(lvNext,30)}
+  if(!f){lvBusy=null;lvNext();return}
+  lvPaint();
+  idbGet('ld:'+id).then(function(o){
+    if(o&&o.v===1&&o.size===size&&o.z){done({z:o.z,pk:o.pk});return}
+    return lvMeasure(id,f).then(function(d){if(id.indexOf('demo:')!==0)idbSet('ld:'+id,{v:1,size:size,z:d.z,pk:d.pk});done(d)});
+  }).catch(function(x){done({err:x&&x.message==='long'?'long':'bad'})})}
+function lvMeasure(id,f){
+  return new Promise(function(res){var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){res(a.duration)};a.onerror=function(){res(0)};a.src=f.url}).then(function(d){
+    if(d>LV_MAX)throw new Error('long');var fs=d>900?24000:48000;
+    return (f.blob?f.blob.arrayBuffer():fetch(f.url).then(function(r){return r.arrayBuffer()})).then(function(b){return new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,fs).decodeAudioData(b)}).then(function(ab){
+      var ch=[];for(var i=0;i<Math.min(2,ab.numberOfChannels);i++){var x=new Float32Array(ab.length);ab.copyFromChannel(x,i);ch.push(x)}
+      /* 한 채널 파일은 두 스피커에서 같이 나오므로 두 채널로 셈한다 */
+      if(ch.length===1)ch.push(ch[0].slice());
+      if(!lvW)lvW=new Worker('/loud/loud.js',{type:'module'});
+      return new Promise(function(res,rej){lvW.onmessage=function(m){if(m.data.id!==id)return;m.data.err?rej(new Error(m.data.err)):res({z:m.data.z,pk:m.data.pk})};lvW.onerror=function(){lvW=null;rej(new Error('worker'))};lvW.postMessage({id:id,ch:ch,fs:fs},ch.map(function(x){return x.buffer}))})})})}
+/* 사람이 창에서 바꾼 것은 나오는 곡에도 부드럽게 반영한다. 뒤늦게 다 잰 것은 나오는 곡을 건드리지 않는다 */
+function lvLive(){active.forEach(function(r){if(r.el)r.trim=lin(lvDb(r.cue))})}
+function lvAudio(){return cues.filter(function(c){return c.type==='audio'})}
+function lvState(c){if(!files.has(c.fileId))return _t('파일이 없습니다.');var k=lvData[c.fileId];if(!k)return _t('재는 중입니다.');if(k.err)return k.err==='long'?_t('45분이 넘어 재지 않습니다. 직접 조절합니다.'):_t('소리 크기를 재지 못했습니다. 직접 조절합니다.');return ''}
+function lvPaint(){
+  var L=lvAudio(),left=L.filter(function(c){return files.has(c.fileId)&&!lvData[c.fileId]}).length,b=$('#lvBtn');b.setAttribute('aria-pressed',lvSet.on);
+  b.textContent=lvSet.on&&left?_t('음량 재는 중 ')+left:_t('음량 맞춤');
+  if($('#lvModal').hidden)return;
+  $('#lvOn').checked=lvSet.on;document.querySelectorAll('#lvModal [data-lv]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.lv===lvSet.target)});
+  $('#lvMsg').textContent=left?_t('소리 크기를 재고 있습니다. 남은 곡 ')+left:'';
+  var man=L.filter(function(c){return +c.vol&&!c.loop&&!c.nolv});$('#lvWarn').hidden=!(lvSet.on&&man.length&&!lvSet.keep);$('#lvWarn span').textContent=_t('직접 조절한 볼륨이 남은 곡: ')+man.length+_t('곡. 맞춘 크기에 더해집니다.');
+  var tb=$('#lvList'),key=L.map(function(c){return c.id}).join();
+  if(tb.dataset.key!==key){tb.dataset.key=key;lvRow={};tb.innerHTML=L.length?L.map(function(c){return '<tr data-id="'+c.id+'"><td class="nm" title="'+esc(label(c))+'">'+esc(label(c))+'<small hidden></small></td><td class="bars"><i></i><i></i></td><td class="r auto"></td><td class="r"><input type="number" min="-60" max="6" step="1" data-vol aria-label="'+esc(label(c))+' '+_t('직접 조절(dB)')+'"></td><td><input type="checkbox" data-use aria-label="'+esc(label(c))+' '+_t('맞추기')+'"></td><td><button class="btn" type="button" data-ear aria-pressed="false">'+_t('듣기')+'</button></td></tr>'}).join(''):'<tr><td colspan="6">'+_t('오디오 큐가 없습니다.')+'</td></tr>';
+    tb.querySelectorAll('tr[data-id]').forEach(function(t){lvRow[t.dataset.id]=t})}
+  L.forEach(function(c){var t=lvRow[c.id],m=lvOf(c),on=lvSet.on&&!c.nolv,sm=t.querySelector('small'),b=t.querySelectorAll('.bars i'),w=function(l){return isFinite(l)?Math.max(2,Math.min(100,(l+42)/36*100)):2};
+    var msg=lvState(c);if(m&&m.silent)msg=_t('소리가 거의 없는 파일입니다.');else if(m&&on&&m.short)msg=_t('더 올리면 소리가 찢어져 여기까지 올렸습니다. 다른 곡보다 작음: ')+m.short.toFixed(1)+' dB';
+    sm.hidden=!msg;sm.textContent=msg;t.classList.toggle('off',!on);b[0].style.width=(m?w(m.lufs):2)+'%';b[1].style.width=(m?w(m.lufs+(on?m.db:0)+(+c.vol||0)):2)+'%';
+    t.querySelector('.auto').textContent=!m?'':on?dbSign(m.db):_t('안 함');var v=t.querySelector('[data-vol]');if(document.activeElement!==v)v.value=+c.vol||0;t.querySelector('[data-use]').checked=!c.nolv;
+    var ear=t.querySelector('[data-ear]');ear.setAttribute('aria-pressed',!!lvTest&&lvTest.id===c.id);ear.disabled=!files.has(c.fileId)})}
+/* 들어 보기: 곡에서 가장 큰 대목 가까이를 6초 튼다. 공연 중인 소리가 있으면 틀지 않는다 */
+function lvEar(c){
+  if(lvTest){var o=lvTest;lvEarStop();if(o.id===c.id)return}
+  if(active.length){toast(_t('다른 큐가 나오는 동안에는 들어 볼 수 없습니다.'));return}
+  ensureCtx();var k=lvData[c.fileId],n=0,best=-1;if(lvNear(c.fileId)){var a=Math.floor((+c.start||0)*10),z=c.end>0?Math.min(k.z.length,Math.floor(c.end*10)):k.z.length,s=0;for(var i=a;i<z;i++){s+=k.z[i];if(i-a>=60)s-=k.z[i-60];if(i-a>=59&&s>best){best=s;n=i-59}}if(best<0)n=a}
+  var t=Object.assign({},c,{id:'ear'+uid(),start:n/10,end:0,pre:0,fadeIn:0,loop:false,cont:'none'}),keep=lvDb(c);
+  var r={rid:ridSeq++,cue:t,state:'run',t:null,el:null,gain:null,natural:false,lv:1,vf:null,trim:lin(keep)};active.push(r);startAudio(r);lvTest={id:c.id,r:r,h:setTimeout(lvEarStop,6000)};lvPaint()}
+function lvEarStop(){if(!lvTest)return;var t=lvTest;lvTest=null;clearTimeout(t.h);if(active.indexOf(t.r)>=0)softStop(t.r,.15);lvPaint()}
+function openLv(){$('#lvModal').hidden=false;$('#lvList').dataset.key='';lvPaint();$('#lvClose').focus();lvScan()}
+function closeLv(){lvEarStop();$('#lvModal').hidden=true;$('#lvList').innerHTML='';$('#lvList').dataset.key=''}
+function lvChanged(){lvSave();lvLive();lvPaint();updateRows();renderInsp();save()}
+function lvInsp(){var h=$('#lvLine');if(!h)return;var c=byId(sel);if(!c||c.type!=='audio')return;var m=lvOf(c);h.textContent=c.nolv?_t('이 곡은 맞추지 않습니다.'):m?_t('자동 맞춤 ')+dbSign(m.db)+(m.short?_t(' (더 올릴 수 없음)'):''):lvState(c)}
+$('#lvBtn').addEventListener('click',openLv);
+$('#lvClose').addEventListener('click',closeLv);
+$('#lvBg').addEventListener('click',closeLv);
+$('#lvOn').addEventListener('change',function(){lvSet.on=this.checked;lvSet.keep=false;lvChanged();lvScan()});
+$('#lvZero').addEventListener('click',function(){lvAudio().forEach(function(c){if(!c.loop&&!c.nolv)c.vol=0});active.forEach(function(r){if(r.el&&r.state==='run'&&cues.indexOf(r.cue)>=0)setLevel(r,lin(r.cue.vol),.3)});lvChanged()});
+$('#lvModal').addEventListener('click',function(e){var b=e.target.closest('[data-lv],[data-ear]');if(!b)return;if(b.dataset.lv){lvSet.target=+b.dataset.lv;lvChanged();return}var c=byId(b.closest('tr').dataset.id);if(c)lvEar(c)});
+$('#lvList').addEventListener('input',function(e){var t=e.target.closest('tr'),c=t&&byId(t.dataset.id);if(!c)return;
+  if('vol' in e.target.dataset){c.vol=Math.max(-60,Math.min(6,parseFloat(e.target.value)||0));active.forEach(function(r){if(r.el&&r.state==='run'&&(r.cue===c||(lvTest&&lvTest.r===r&&lvTest.id===c.id)))setLevel(r,lin(c.vol),.05)})}
+  else{if(e.target.checked)delete c.nolv;else c.nolv=true;if(lvTest&&lvTest.id===c.id)lvTest.r.trim=lin(lvDb(c))}
+  lvChanged()});
+
+/* ---------- 큐시트: 큐 목록으로 A4 PDF를 만든다. 셈과 그리기는 /sheet/ 의 모듈이 한다 ---------- */
+var sheet=null,shMod=null,shOut=null,shT=0,shRun=0;
+function shBlank(){return {title:'',date:'',place:'',start:'',anchor:'',by:'',memo:'',gap:0,kind:'all',dir:'land',big:'',cols:['조명','영상','무대']}}
+function shEnv(){var vt=document.querySelector('.status .vtag');return {t:_t,lang:LANG,types:TYPES,db:dbTxt,phrases:function(c){return c.type==='trigger'?phrasesOf(c):[]},auto:function(c){return autoOn&&!!autoOf(c)},
+  file:function(c){if(c.type!=='audio')return '';var f=files.get(c.fileId);return f?f.name:''},missing:function(c){return !files.has(c.fileId)},lv:function(c){return lvSet.on&&!c.nolv&&lvOf(c)?lvDb(c):null},now:new Date(),app:(vt?vt.textContent.trim():'GoPause').replace(/ (웹|Web)$/,'')}}
+function shKeep(){idbSet('sheet',JSON.parse(JSON.stringify(sheet)))}
+function secTxt(s){return s>0?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):''}
+/* 3:20 = 3분 20초, 3 = 3분, 1:02:03 = 1시간 2분 3초 */
+function secOf(v){v=String(v).trim().replace(/[：.]/g,':');if(!/^\d+(:\d{1,2}){0,2}$/.test(v))return 0;var a=v.split(':').map(Number);return a.length===1?a[0]*60:a.length===2?a[0]*60+a[1]:a[0]*3600+a[1]*60+a[2]}
+function shMsg(t,k){var m=$('#shMsg');m.textContent=t||'';m.className='shmsg'+(k?' '+k:'');var s=k==='ok'&&nativeLib;$('#shOpen').hidden=$('#shFolder').hidden=!s}
+function openSheet(){
+  if(!sheet)sheet=shBlank();var e=curEv&&evOf(curEv.id);if(!sheet.title&&e)sheet.title=e.name;
+  var an=cues.filter(function(c){return c.type!=='fade'&&c.type!=='stop'&&c.type!=='wait'});$('#sh-anchor').innerHTML='<option value="">'+_t('첫 큐')+'</option>'+an.map(function(c){return '<option value="'+c.id+'">'+esc(c.type==='section'?'['+TYPES.section+'] '+c.name:label(c))+'</option>'}).join('');if(!an.some(function(c){return c.id===sheet.anchor}))sheet.anchor='';
+  document.querySelectorAll('#shForm [data-s]').forEach(function(i){i.value=sheet[i.dataset.s]==null?'':sheet[i.dataset.s]});
+  document.querySelectorAll('#shCols input').forEach(function(i){i.checked=sheet.cols.indexOf(i.value)>=0});
+  shSeg();shMsg('');$('#shPlan').innerHTML='';$('#sheetModal').hidden=false;$('#shClose').focus();shDraw(true);
+}
+function closeSheet(){$('#sheetModal').hidden=true;$('#shView').innerHTML='';shOut=null}
+function shSeg(){document.querySelectorAll('#shForm [data-g]').forEach(function(b){b.setAttribute('aria-pressed',(sheet[b.dataset.g]||'')===b.dataset.v)})}
+function shPlans(){
+  var l=cues.filter(shMod.needPlan);
+  $('#shPlan').innerHTML=l.length?l.map(function(c){return '<label for="pl-'+c.id+'" title="'+esc(label(c))+'">'+esc(label(c))+'</label><input id="pl-'+c.id+'" data-plan="'+c.id+'" type="text" inputmode="numeric" autocomplete="off" placeholder="0:00" value="'+secTxt(+c.plan||0)+'">'}).join(''):'<span class="shint">'+_t('길이를 적을 순서가 없습니다.')+'</span>';
+}
+function shDraw(first){
+  var n=++shRun;
+  return (shMod?Promise.resolve(shMod):import('/sheet/sheet.js').then(function(m){return shMod=m})).then(function(m){if(first)shPlans();return m.build(cues,sheet,shEnv())}).then(function(o){
+    if(n!==shRun||$('#sheetModal').hidden)return;shOut=o;var v=$('#shView'),y=first?0:v.scrollTop;v.className='shview'+(sheet.dir==='port'?' port':'');v.innerHTML=o.pages.map(shMod.svg).join('');v.scrollTop=y;$('#shSave').disabled=false;if(o.lost.length)shMsg(_t('글꼴에 없는 글자는 □로 나옵니다: ')+o.lost.join(' '),'bad');
+  }).catch(function(e){if(n!==shRun)return;shOut=null;$('#shSave').disabled=true;shMsg(_t('큐시트를 만들지 못했습니다: ')+(e&&e.message||e),'bad')});
+}
+function shSoon(){shMsg('');clearTimeout(shT);shT=setTimeout(shDraw,180)}
+function shSave(){
+  var b=$('#shSave');b.disabled=true;shMsg(_t('PDF를 만들고 있습니다.'));clearTimeout(shT);var name='';
+  shDraw().then(function(){if(!shOut)throw 0;name=(sheet.title.trim().replace(/[\\/]/g,'-')||'GoPause')+' '+_t('큐시트')+(sheet.date?' '+sheet.date:'')+'.pdf';return shMod.pdf(shOut)}).then(function(u8){
+    var bl=new Blob([u8],{type:'application/pdf'});
+    if(nativeLib)return api('/api/sheet/save?name='+encodeURIComponent(name),bl).then(function(r){shMsg(_t('다운로드 폴더에 저장했습니다: ')+r.name,'ok')});
+    var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},60000);shMsg(_t('다운로드 폴더에 저장했습니다: ')+name,'ok');
+  }).catch(function(e){if(e!==0)shMsg(_t('저장하지 못했습니다. 다운로드 폴더에 쓸 수 있는지 확인하십시오.'),'bad')}).then(function(){b.disabled=!shOut});
+}
+$('#shBtn').addEventListener('click',openSheet);
+$('#shClose').addEventListener('click',closeSheet);
+$('#shBg').addEventListener('click',closeSheet);
+$('#shSave').addEventListener('click',shSave);
+$('#shOpen').addEventListener('click',function(){api('/api/sheet/open?what=file').catch(function(){shMsg(_t('파일을 찾지 못했습니다.'),'bad')})});
+$('#shFolder').addEventListener('click',function(){api('/api/sheet/open?what=folder').catch(function(){shMsg(_t('파일을 찾지 못했습니다.'),'bad')})});
+$('#shForm').addEventListener('input',function(e){var i=e.target;
+  if(i.dataset.plan){var c=byId(i.dataset.plan);if(!c)return;var v=secOf(i.value);if(v)c.plan=v;else delete c.plan;save()}
+  else if(i.dataset.s){sheet[i.dataset.s]=i.type==='number'?Math.max(0,parseFloat(i.value)||0):i.value;shKeep()}
+  else if(i.closest('#shCols')){sheet.cols=[].filter.call(document.querySelectorAll('#shCols input'),function(x){return x.checked}).map(function(x){return x.value});shKeep()}
+  shSoon()});
+$('#shForm').addEventListener('change',function(e){var i=e.target;if(i.dataset.plan){var c=byId(i.dataset.plan);i.value=secTxt(c&&+c.plan||0)}});
+$('#shForm').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;sheet[b.dataset.g]=b.dataset.v;shKeep();shSeg();shSoon()});
 
 /* ---------- 목록 맨 아래 + 단추: 유형을 골라 맨 끝에 추가 ---------- */
 var PLUSLI=_t('<li class="addli"><button id="addPlus" type="button" aria-haspopup="menu" aria-expanded="false" title="목록 맨 끝에 큐 추가"><span class="pl">+</span>큐 추가</button></li>');
@@ -2247,16 +2752,19 @@ $('#masterVol').addEventListener('input',function(e){masterDb=+e.target.value;$(
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&e.detail>0)b.blur()});
 document.addEventListener('keydown',function(e){
   var t=e.target,tag=t&&t.tagName;
-  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){if(e.key==='Escape')t.blur();return}
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){if(e.key==='Escape')t.blur();if(!(e.key==='Escape'&&t.type==='checkbox'&&(!$('#lvModal').hidden||!$('#sheetModal').hidden)))return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(!$('#drawer').hidden&&e.key!=='Escape')return;
   if(!$('#setModal').hidden){if(e.key==='Escape'){e.preventDefault();closeSettings()}return}
+  if(!$('#lvModal').hidden){if(e.key==='Escape'){e.preventDefault();closeLv()}return}
+  if(!$('#sheetModal').hidden){if(e.key==='Escape'){e.preventDefault();closeSheet()}return}
   if(!$('#envModal').hidden){if(e.key==='Escape'){e.preventDefault();closeEnv()}else if((e.key==='Delete'||e.key==='Backspace')&&envSel>=0){e.preventDefault();envDelete()}return}
   if(e.key===' '||e.code==='Space'){if(tag==='BUTTON')return;e.preventDefault();go()}
   else if(e.key==='Escape'){e.preventDefault();panic()}
   else if(e.key==='ArrowDown'){e.preventDefault();moveSel(1)}
   else if(e.key==='ArrowUp'){e.preventDefault();moveSel(-1)}
   else if(e.key==='p'||e.key==='P'||e.key==='ㅔ'){togglePause()}
+  else if((e.key==='t'||e.key==='T'||e.key==='ㅅ')&&!e.repeat){trigKey()}
 });
 var dragN=0;
 window.addEventListener('dragenter',function(e){e.preventDefault();dragN++;document.body.classList.add('drag')});
@@ -2281,7 +2789,7 @@ $('#updBtn').addEventListener('click',function(){api('/api/update/open','').catc
 /* ---------- 시작 ---------- */
 function boot(){
   fetch('/api/lib/info').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.dir){nativeLib=true;libDirPath=j.dir}}).catch(function(){})
-  .then(idbOpen).then(function(d){db=d;return Promise.all([idbGet('cues'),idbGet('sel'),idbGet('master'),idbGet('mode'),idbGet('stopFade'),idbGet('perfScale'),idbGet('lib'),idbGet('events'),idbGet('curEv'),idbGet('memoScale'),idbGet('sideW'),idbGet('dimPast'),idbGet('sinkId'),idbGet('fitText')])}).then(function(v){
+  .then(idbOpen).then(function(d){db=d;return Promise.all([idbGet('cues'),idbGet('sel'),idbGet('master'),idbGet('mode'),idbGet('stopFade'),idbGet('perfScale'),idbGet('lib'),idbGet('events'),idbGet('curEv'),idbGet('memoScale'),idbGet('sideW'),idbGet('dimPast'),idbGet('sinkId'),idbGet('fitText'),idbGet('micId'),idbGet('autoOn'),idbGet('autoSens'),idbGet('sheet'),idbGet('lvSet')])}).then(function(v){
     var saved=v[0];
     if(Array.isArray(saved)){cues=saved;sel=v[1]}else{cues=demoCues();sel=cues[0].id}
     if(typeof v[2]==='number'){masterDb=v[2];$('#masterVol').value=masterDb;$('#masterVal').textContent=dbTxt(masterDb)}
@@ -2293,6 +2801,11 @@ function boot(){
     if(v[11]===true)dimPast=true;
     if(typeof v[12]==='string')sinkId=v[12];
     if(v[13]===true)fitText=true;
+    if(typeof v[14]==='string')micId=v[14];
+    if(v[16]==='strict'||v[16]==='loose')autoSens=v[16];
+    if(v[18]&&typeof v[18]==='object')lvSet={on:!!v[18].on,target:+v[18].target||-18};
+    if(v[17]&&typeof v[17]==='object')sheet=Object.assign(shBlank(),v[17]);
+    if(v[15]===true){autoOn=true;$('#autoBtn').setAttribute('aria-pressed',true)}
     var hadLib=Array.isArray(v[6]);if(hadLib)lib=v[6];if(Array.isArray(v[7]))events=v[7];if(v[8]&&v[8].id)curEv=v[8];
     var need=lib.map(function(e){return e.id});
     cues.forEach(function(c){if(c.type!=='audio'||!c.fileId)return;
@@ -2305,7 +2818,7 @@ function boot(){
     if(sel&&!byId(sel))sel=cues[0]?cues[0].id:null;
     $('#storeMsg').textContent=db?_t('이 브라우저에 저장됨'):_t('저장 불가, 창을 닫으면 사라짐');
     renderList();renderInsp();renderActive();setMode(mode);setScale(perfScale);setMemoScale(memoScale);setSideW(sideW,true);setDim(dimPast,true);setFit(fitText,true);updateEvBtn();fillOutputs();
-    syncDisk();
+    lvPaint();syncDisk().then(lvScan);
     setInterval(tick,50);
     checkUpdate();
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMemo);

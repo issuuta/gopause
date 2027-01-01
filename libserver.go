@@ -71,6 +71,9 @@ func newMux(app fs.FS, dir string) http.Handler {
 	mux := http.NewServeMux()
 	files := http.FileServer(http.FS(app))
 	mux.Handle("/", files)
+	mux.Handle("/trigger/", triggerFiles(app))
+	mux.Handle("/sheet/", triggerFiles(app))
+	mux.Handle("/loud/", triggerFiles(app))
 	mux.Handle("/lib/", http.StripPrefix("/lib/", http.FileServer(http.Dir(dir))))
 
 	writeJSON := func(w http.ResponseWriter, v interface{}) {
@@ -87,6 +90,7 @@ func newMux(app fs.FS, dir string) http.Handler {
 		}
 	}
 
+	sheetRoutes(mux, guard, writeJSON, downloadDir, openPath)
 	mux.HandleFunc("/api/lib/info", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]string{"dir": dir})
 	})
